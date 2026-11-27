@@ -10,7 +10,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { Product, Transaction } from '../types';
+import { PRODUCT_CATEGORIES, SEED_PRODUCTS } from '../data/seed';
+import { Product, ProductCategory, Transaction } from '../types';
 import { formatNumberInput, formatRp } from '../utils/format';
 
 interface ProdukPageProps {
@@ -20,6 +21,11 @@ interface ProdukPageProps {
   onDeleteOrDeactivateProduct: (productId: string, hasSoldHistory: boolean) => void;
   onReactivateProduct: (productId: string) => void;
 }
+
+const IMAGE_PRESETS = SEED_PRODUCTS.map((p) => ({
+  label: p.name,
+  src: p.image,
+}));
 
 export const ProdukPage: React.FC<ProdukPageProps> = ({
   products,
@@ -36,10 +42,16 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [formName, setFormName] = useState('');
   const [formPriceRaw, setFormPriceRaw] = useState('');
+  const [formCategory, setFormCategory] = useState<ProductCategory>('Sembako');
+  const [formUnit, setFormUnit] = useState('Satuan');
+  const [formImage, setFormImage] = useState('/images/products/minyak-goreng.jpg');
   const [formErrors, setFormErrors] = useState<{ name?: string; price?: string }>({});
   const [pendingConfirmSave, setPendingConfirmSave] = useState<{
     name: string;
     price: number;
+    category: ProductCategory;
+    unit: string;
+    image: string;
   } | null>(null);
 
   // Delete / Deactivate confirmation modal
@@ -77,6 +89,9 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
     setEditingProduct(null);
     setFormName('');
     setFormPriceRaw('');
+    setFormCategory('Sembako');
+    setFormUnit('Bungkus');
+    setFormImage('/images/products/minyak-goreng.jpg');
     setFormErrors({});
     setPendingConfirmSave(null);
     setIsFormModalOpen(true);
@@ -86,6 +101,9 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
     setEditingProduct(product);
     setFormName(product.name);
     setFormPriceRaw(String(product.price));
+    setFormCategory(product.category);
+    setFormUnit(product.unit);
+    setFormImage(product.image);
     setFormErrors({});
     setPendingConfirmSave(null);
     setIsFormModalOpen(true);
@@ -125,7 +143,13 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
 
     setFormErrors({});
     // FR-01.6: minta konfirmasi sebelum menyimpan
-    setPendingConfirmSave({ name: trimmedName, price: parsedPrice });
+    setPendingConfirmSave({
+      name: trimmedName,
+      price: parsedPrice,
+      category: formCategory,
+      unit: formUnit.trim() || 'Satuan',
+      image: formImage.trim() || '/images/products/minyak-goreng.jpg',
+    });
   };
 
   const handleConfirmSave = () => {
@@ -140,6 +164,10 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
       code: nextCode,
       name: pendingConfirmSave.name,
       price: pendingConfirmSave.price,
+      category: pendingConfirmSave.category,
+      unit: pendingConfirmSave.unit,
+      image: pendingConfirmSave.image,
+      isPopular: editingProduct?.isPopular ?? false,
       active: editingProduct ? editingProduct.active : true,
       createdAt: editingProduct ? editingProduct.createdAt : now,
       updatedAt: now,
@@ -239,38 +267,53 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                 key={product.id}
                 className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-kertas/45 transition-colors"
               >
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-abu-halus">
-                      {product.code}
-                    </span>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                        product.active
-                          ? 'bg-daun-soft text-daun'
-                          : 'bg-kertas-hangat text-abu'
+                <div className="flex items-center gap-4 min-w-0 flex-1">
+                  <div className="w-16 h-16 rounded-xl bg-[#FAF6EE] border border-kertas-border flex items-center justify-center shrink-0 overflow-hidden">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className={`w-full h-full object-contain p-1.5 ${
+                        product.active ? '' : 'opacity-45 grayscale'
                       }`}
-                    >
-                      {product.active ? 'Aktif' : 'Nonaktif'}
-                    </span>
-                    {soldCount > 0 && (
-                      <span className="text-xs font-medium text-abu tabular-nums">
-                        · Pernah terjual {soldCount}×
-                      </span>
-                    )}
+                    />
                   </div>
 
-                  <h2
-                    className={`text-base sm:text-lg font-bold truncate ${
-                      product.active ? 'text-arang' : 'text-abu-halus line-through'
-                    }`}
-                  >
-                    {product.name}
-                  </h2>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-abu-halus">
+                        {product.code}
+                      </span>
+                      <span className="text-xs font-semibold text-abu">
+                        · {product.category} ({product.unit})
+                      </span>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                          product.active
+                            ? 'bg-daun-soft text-daun'
+                            : 'bg-kertas-hangat text-abu'
+                        }`}
+                      >
+                        {product.active ? 'Aktif' : 'Nonaktif'}
+                      </span>
+                      {soldCount > 0 && (
+                        <span className="text-xs font-medium text-abu tabular-nums">
+                          · Terjual {soldCount}×
+                        </span>
+                      )}
+                    </div>
 
-                  <p className="text-lg sm:text-xl font-extrabold text-cabai tabular-nums">
-                    {formatRp(product.price)}
-                  </p>
+                    <h2
+                      className={`text-base sm:text-lg font-bold truncate ${
+                        product.active ? 'text-arang' : 'text-abu-halus line-through'
+                      }`}
+                    >
+                      {product.name}
+                    </h2>
+
+                    <p className="text-lg sm:text-xl font-extrabold text-cabai tabular-nums">
+                      {formatRp(product.price)}
+                    </p>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -321,7 +364,7 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
             aria-modal="true"
             aria-labelledby="product-form-title"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-kartu border border-kertas-border rounded-2xl p-6 shadow-xl space-y-5"
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-kartu border border-kertas-border rounded-2xl p-6 shadow-xl space-y-5"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -334,8 +377,8 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                 </h2>
                 <p className="text-xs text-abu mt-0.5">
                   {pendingConfirmSave
-                    ? 'Periksa kembali nama dan harga jual sebelum disimpan.'
-                    : 'Isi nama produk dan harga jual dalam Rupiah.'}
+                    ? 'Periksa kembali data produk sebelum disimpan.'
+                    : 'Isi nama produk, harga jual, kategori, dan pilih gambar tampilan.'}
                 </p>
               </div>
               <button
@@ -350,18 +393,24 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
 
             {pendingConfirmSave ? (
               <div className="space-y-5">
-                <div className="rounded-xl bg-kertas border border-kertas-border p-4 space-y-2">
-                  <div className="flex justify-between gap-4 text-sm">
-                    <span className="text-abu">Nama Produk</span>
-                    <span className="font-bold text-arang text-right">
-                      {pendingConfirmSave.name}
-                    </span>
+                <div className="rounded-xl bg-kertas border border-kertas-border p-4 flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-xl bg-[#FAF6EE] border border-kertas-border flex items-center justify-center shrink-0 overflow-hidden">
+                    <img
+                      src={pendingConfirmSave.image}
+                      alt={pendingConfirmSave.name}
+                      className="w-full h-full object-contain p-1.5"
+                    />
                   </div>
-                  <div className="flex justify-between gap-4 text-sm items-baseline">
-                    <span className="text-abu">Harga Jual</span>
-                    <span className="text-xl font-extrabold text-cabai tabular-nums">
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <p className="text-xs font-bold text-abu">
+                      {pendingConfirmSave.category} · {pendingConfirmSave.unit}
+                    </p>
+                    <p className="font-bold text-arang text-base truncate">
+                      {pendingConfirmSave.name}
+                    </p>
+                    <p className="text-xl font-extrabold text-cabai tabular-nums">
                       {formatRp(pendingConfirmSave.price)}
-                    </span>
+                    </p>
                   </div>
                 </div>
 
@@ -429,36 +478,107 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                   )}
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      htmlFor="produk-harga"
+                      className="block text-sm font-bold text-arang mb-1.5"
+                    >
+                      Harga Jual (Rp)
+                    </label>
+                    <input
+                      id="produk-harga"
+                      type="text"
+                      inputMode="numeric"
+                      value={formPriceRaw ? formatNumberInput(Number(formPriceRaw)) : ''}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, '');
+                        setFormPriceRaw(digits.slice(0, 9));
+                        setFormErrors((prev) => ({ ...prev, price: undefined }));
+                      }}
+                      placeholder="Contoh: 18.500"
+                      className={`w-full min-h-[48px] px-4 rounded-xl bg-kartu border-2 text-lg font-extrabold text-arang tabular-nums focus:outline-none ${
+                        formErrors.price
+                          ? 'border-cabai'
+                          : 'border-kertas-border focus:border-cabai'
+                      }`}
+                    />
+                    {formErrors.price && (
+                      <p className="mt-1.5 text-xs font-semibold text-cabai flex items-center gap-1">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>{formErrors.price}</span>
+                      </p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="produk-kategori"
+                      className="block text-sm font-bold text-arang mb-1.5"
+                    >
+                      Kategori Katalog
+                    </label>
+                    <select
+                      id="produk-kategori"
+                      value={formCategory}
+                      onChange={(e) => setFormCategory(e.target.value as ProductCategory)}
+                      className="w-full min-h-[48px] px-3.5 rounded-xl bg-kartu border-2 border-kertas-border text-sm font-bold text-arang focus:outline-none focus:border-cabai"
+                    >
+                      {PRODUCT_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
                 <div>
                   <label
-                    htmlFor="produk-harga"
+                    htmlFor="produk-satuan"
                     className="block text-sm font-bold text-arang mb-1.5"
                   >
-                    Harga Jual (Rp)
+                    Kemasan / Satuan
                   </label>
                   <input
-                    id="produk-harga"
+                    id="produk-satuan"
                     type="text"
-                    inputMode="numeric"
-                    value={formPriceRaw ? formatNumberInput(Number(formPriceRaw)) : ''}
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/\D/g, '');
-                      setFormPriceRaw(digits.slice(0, 9));
-                      setFormErrors((prev) => ({ ...prev, price: undefined }));
-                    }}
-                    placeholder="Contoh: 18.500"
-                    className={`w-full min-h-[48px] px-4 rounded-xl bg-kartu border-2 text-lg font-extrabold text-arang tabular-nums focus:outline-none ${
-                      formErrors.price
-                        ? 'border-cabai'
-                        : 'border-kertas-border focus:border-cabai'
-                    }`}
+                    value={formUnit}
+                    onChange={(e) => setFormUnit(e.target.value)}
+                    placeholder="Contoh: Bungkus 85g / Botol 600ml"
+                    className="w-full min-h-[44px] px-4 rounded-xl bg-kartu border-2 border-kertas-border text-sm text-arang focus:outline-none focus:border-cabai"
                   />
-                  {formErrors.price && (
-                    <p className="mt-1.5 text-xs font-semibold text-cabai flex items-center gap-1">
-                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                      <span>{formErrors.price}</span>
-                    </p>
-                  )}
+                </div>
+
+                {/* Pilihan Gambar Produk */}
+                <div>
+                  <span className="block text-sm font-bold text-arang mb-2">
+                    Pilih Gambar Produk
+                  </span>
+                  <div className="grid grid-cols-6 gap-2">
+                    {IMAGE_PRESETS.map((preset) => {
+                      const active = formImage === preset.src;
+                      return (
+                        <button
+                          key={preset.src}
+                          type="button"
+                          onClick={() => setFormImage(preset.src)}
+                          title={preset.label}
+                          className={`aspect-square rounded-xl bg-[#FAF6EE] border-2 p-1 overflow-hidden transition-all cursor-pointer ${
+                            active
+                              ? 'border-cabai ring-2 ring-cabai/20'
+                              : 'border-kertas-border hover:border-cabai/50'
+                          }`}
+                        >
+                          <img
+                            src={preset.src}
+                            alt={preset.label}
+                            className="w-full h-full object-contain"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <div className="flex items-center justify-end gap-3 pt-2">

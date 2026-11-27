@@ -18,7 +18,7 @@ import {
 import { AppPage, DraftTransaction, Product, Transaction } from './types';
 
 export default function App() {
-  const [page, setPage] = useState<AppPage>('beranda');
+  const [page, setPage] = useState<AppPage>('transaksi');
   const [products, setProducts] = useState<Product[]>(() => loadProducts());
   const [draft, setDraft] = useState<DraftTransaction>(() => loadDraft());
   const [transactions, setTransactions] = useState<Transaction[]>(() => loadTransactions());
@@ -61,6 +61,8 @@ export default function App() {
             productCode: product.code,
             name: product.name,
             unitPrice: product.price,
+            image: product.image,
+            unit: product.unit,
             qty,
           },
         ],

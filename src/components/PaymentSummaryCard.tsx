@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRightToLine, X } from 'lucide-react';
+import { ArrowRightToLine, Package, X } from 'lucide-react';
 import { DraftItem } from '../types';
 import { formatRp } from '../utils/format';
 
@@ -33,16 +33,34 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
           Belum ada item pada daftar belanja.
         </p>
       ) : (
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {items.map((item) => (
             <div
               key={item.productId}
-              className="flex items-baseline justify-between gap-3 text-sm sm:text-base"
+              className="flex items-center justify-between gap-3 text-sm sm:text-base"
             >
-              <span className="text-abu font-medium truncate">
-                {item.name} × {item.qty}
-              </span>
-              <span className="text-abu font-semibold tabular-nums shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#FAF6EE] border border-kertas-border flex items-center justify-center shrink-0 overflow-hidden">
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="w-full h-full object-contain p-1"
+                    />
+                  ) : (
+                    <Package className="w-4 h-4 text-abu-halus" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-arang font-semibold truncate text-sm">
+                    {item.name}
+                  </p>
+                  <p className="text-xs text-abu tabular-nums">
+                    {item.qty} × {formatRp(item.unitPrice)}
+                  </p>
+                </div>
+              </div>
+              <span className="text-arang font-bold tabular-nums shrink-0 text-sm sm:text-base">
                 {formatRp(item.unitPrice * item.qty)}
               </span>
             </div>

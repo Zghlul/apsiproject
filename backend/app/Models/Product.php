@@ -13,6 +13,9 @@ class Product extends Model
         'code',
         'name',
         'price',
+        'category',
+        'unit',
+        'image_url',
         'is_active',
     ];
 }

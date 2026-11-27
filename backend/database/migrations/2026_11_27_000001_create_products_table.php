@@ -16,6 +16,9 @@ return new class extends Migration
             $table->string('code')->unique();
             $table->string('name');
             $table->unsignedInteger('price');
+            $table->string('category')->default('Sembako');
+            $table->string('unit')->default('Satuan');
+            $table->string('image_url')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

@@ -5,6 +5,8 @@ const PRODUCTS_KEY = 'warung_ucok_d1_products_v2';
 const DRAFT_KEY = 'warung_ucok_d3_draft_v2';
 const TRANSACTIONS_KEY = 'warung_ucok_d2_transactions_v2';
 
+const seedById = new Map(SEED_PRODUCTS.map((p) => [p.id, p]));
+
 export function loadProducts(): Product[] {
   try {
     const raw = localStorage.getItem(PRODUCTS_KEY);
@@ -12,19 +14,26 @@ export function loadProducts(): Product[] {
       localStorage.setItem(PRODUCTS_KEY, JSON.stringify(SEED_PRODUCTS));
       return SEED_PRODUCTS;
     }
-    const parsed = JSON.parse(raw) as Product[];
+    const parsed = JSON.parse(raw) as Partial<Product>[];
     if (!Array.isArray(parsed) || parsed.length === 0) {
       return SEED_PRODUCTS;
     }
-    return parsed.map((p, idx) => ({
-      id: p.id,
-      code: p.code || `PRD-${String(idx + 1).padStart(3, '0')}`,
-      name: p.name,
-      price: Number(p.price) || 0,
-      active: p.active !== false,
-      createdAt: p.createdAt || new Date().toISOString(),
-      updatedAt: p.updatedAt || new Date().toISOString(),
-    }));
+    return parsed.map((p, idx) => {
+      const seedMatch = p.id ? seedById.get(p.id) : undefined;
+      return {
+        id: p.id || `p-${idx + 1}`,
+        code: p.code || seedMatch?.code || `PRD-${String(idx + 1).padStart(3, '0')}`,
+        name: p.name || seedMatch?.name || 'Produk Warung',
+        price: Number(p.price) || seedMatch?.price || 0,
+        category: p.category || seedMatch?.category || 'Sembako',
+        unit: p.unit || seedMatch?.unit || 'Satuan',
+        image: (p.image && !p.image.endsWith('.png') ? p.image : undefined) || seedMatch?.image || '/images/products/minyak-goreng.jpg',
+        isPopular: p.isPopular ?? seedMatch?.isPopular ?? false,
+        active: p.active !== false,
+        createdAt: p.createdAt || new Date().toISOString(),
+        updatedAt: p.updatedAt || new Date().toISOString(),
+      };
+    });
   } catch {
     return SEED_PRODUCTS;
   }
@@ -49,7 +58,17 @@ export function loadDraft(): DraftTransaction {
     if (!parsed || !Array.isArray(parsed.items)) {
       return { items: [], updatedAt: null };
     }
-    return parsed;
+    return {
+      ...parsed,
+      items: parsed.items.map((item) => {
+        const seedMatch = seedById.get(item.productId);
+        return {
+          ...item,
+          image: (item.image && !item.image.endsWith('.png') ? item.image : undefined) || seedMatch?.image,
+          unit: item.unit || seedMatch?.unit,
+        };
+      }),
+    };
   } catch {
     return SEED_DRAFT;
   }

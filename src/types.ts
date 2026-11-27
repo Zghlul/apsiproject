@@ -1,8 +1,14 @@
+export type ProductCategory = 'Sembako' | 'Makanan' | 'Minuman' | 'Kebutuhan';
+
 export interface Product {
   id: string;
   code: string;
   name: string;
   price: number;
+  category: ProductCategory;
+  unit: string;
+  image: string;
+  isPopular?: boolean;
   active: boolean;
   createdAt: string;
   updatedAt: string;
@@ -13,6 +19,8 @@ export interface DraftItem {
   productCode: string;
   name: string;
   unitPrice: number;
+  image?: string;
+  unit?: string;
   qty: number;
 }
 
