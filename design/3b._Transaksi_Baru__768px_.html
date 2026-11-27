@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transaksi Baru (768px) — Sistem Informasi Penjualan Warung Ucok Rambe</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="51d9f62b67549134===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15653A',
+        'on-success': '#FFFFFF',
+        'success-container': '#C2FFD1',
+        'on-success-container': '#00210E',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#2F1500',
+        'light-primary': '#004B28',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#15653A',
+        'light-on-primary-container': '#93E0A9',
+        'light-secondary': '#496550',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C8E8CD',
+        'light-on-secondary-container': '#4D6954',
+        'light-tertiary': '#653400',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#884800',
+        'light-on-tertiary-container': '#FFC394',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF4',
+        'light-on-background': '#181D19',
+        'light-surface': '#F7FAF4',
+        'light-surface-dim': '#D7DBD5',
+        'light-surface-bright': '#F7FAF4',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5EE',
+        'light-surface-container': '#EBEFE8',
+        'light-surface-container-high': '#E6E9E3',
+        'light-surface-container-highest': '#E0E4DD',
+        'light-on-surface': '#181D19',
+        'light-surface-variant': '#DBE5DA',
+        'light-on-surface-variant': '#404941',
+        'light-outline': '#707A70',
+        'light-outline-variant': '#BFC9BE',
+        'light-inverse-surface': '#2D312D',
+        'light-inverse-on-surface': '#EEF2EB',
+        'light-inverse-primary': '#8BD7A1',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#8BD7A1',
+        'dark-on-primary': '#00391C',
+        'dark-primary-container': '#15653A',
+        'dark-on-primary-container': '#93E0A9',
+        'dark-secondary': '#AFCEB4',
+        'dark-on-secondary': '#1B3624',
+        'dark-secondary-container': '#324D39',
+        'dark-on-secondary-container': '#9EBDA4',
+        'dark-tertiary': '#FFB77D',
+        'dark-on-tertiary': '#4D2600',
+        'dark-tertiary-container': '#884800',
+        'dark-on-tertiary-container': '#FFC394',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101411',
+        'dark-on-background': '#E0E4DD',
+        'dark-surface': '#101411',
+        'dark-surface-dim': '#101411',
+        'dark-surface-bright': '#363A36',
+        'dark-surface-container-lowest': '#0B0F0C',
+        'dark-surface-container-low': '#181D19',
+        'dark-surface-container': '#1C211D',
+        'dark-surface-container-high': '#272B27',
+        'dark-surface-container-highest': '#323632',
+        'dark-on-surface': '#E0E4DD',
+        'dark-surface-variant': '#404941',
+        'dark-on-surface-variant': '#BFC9BE',
+        'dark-outline': '#899389',
+        'dark-outline-variant': '#404941',
+        'dark-inverse-surface': '#E0E4DD',
+        'dark-inverse-on-surface': '#2D312D',
+        'dark-inverse-primary': '#1E6B40',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Spline Sans Mono"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['16px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;family=Spline+Sans+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="min-h-screen bg-light-surface text-light-on-surface flex flex-col max-w-[768px] mx-auto relative">
+
+    <!-- Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-md flex items-center gap-gutter-md sticky top-0 z-20">
+      <button id="btn-back" type="button" aria-label="Kembali ke beranda" class="w-12 h-12 rounded bg-light-surface-container-low border border-light-outline-variant text-light-on-surface inline-flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+      </button>
+      <div class="flex-1">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface leading-tight">Transaksi Baru</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ketuk 1× produk di kiri untuk menambah ke daftar belanja di kanan</p>
+      </div>
+    </header>
+
+    <!-- Two-Column Main Content (768px) -->
+    <main class="flex-1 grid grid-cols-2 gap-gutter-lg p-gutter-lg items-start">
+
+      <!-- Kolom Kiri: Cari & Pilih Produk -->
+      <section aria-label="Daftar produk" class="flex flex-col gap-gutter-md">
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="search" class="flex flex-col gap-1 w-full">
+          <span class="sr-only">Cari produk</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-[20px] text-light-outline absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+            <input id="search-input" type="search" placeholder="Cari atau ketuk 1× untuk tambah..." class="w-full min-h-[48px] pl-10 pr-3.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </div>
+        </label>
+
+        <div id="catalog-list" class="grid grid-cols-1 gap-gutter-sm"></div>
+        <p id="catalog-empty" class="hidden font-body text-body-md text-light-on-surface-variant py-gutter-md text-center">Produk tidak ditemukan.</p>
+      </section>
+
+      <!-- Kolom Kanan: Daftar Belanja & Total Sticky -->
+      <section aria-label="Daftar belanja dan total" class="sticky top-24 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between pb-gutter-sm border-b border-light-outline-variant">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Daftar Belanja</h2>
+          <span id="cart-count-badge" data-design-text-token="label-sm" class="font-label text-label-sm px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container">0 item</span>
+        </div>
+
+        <div id="cart-list" class="flex flex-col gap-gutter-sm"></div>
+
+        <div id="cart-empty" class="py-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[36px] text-light-outline" aria-hidden="true">shopping_basket</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Belum ada barang dipilih.</p>
+        </div>
+
+        <div class="pt-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface-variant">Total Belanja</span>
+            <span id="sticky-total" data-design-text-token="display-lg-mobile" class="font-mono text-display-lg-mobile text-light-on-surface tabular-nums">Rp0</span>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <button id="btn-cancel-tx" type="button" class="min-h-[48px] px-4 rounded bg-light-error-container text-light-on-error-container border border-light-error/20 font-label text-label-lg">Batalkan</button>
+            <button id="btn-pay" type="button" class="min-h-[48px] px-4 rounded bg-light-primary text-light-on-primary font-label text-label-lg disabled:opacity-40 disabled:pointer-events-none">Bayar</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Dialog Konfirmasi Batalkan Transaksi -->
+    <dialog id="cancel-dialog" role="alertdialog" class="w-[calc(100%-32px)] max-w-[400px] rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl text-light-on-surface backdrop:bg-light-scrim/50">
+      <header class="mb-gutter-sm">
+        <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Batalkan Transaksi?</h3>
+      </header>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant mb-gutter-xl">Daftar belanja saat ini akan dihapus dan tidak dicatat ke rekap maupun uang masuk.</p>
+      <footer class="flex items-center justify-end gap-gutter-sm">
+        <button id="btn-keep-tx" type="button" class="min-h-[48px] px-4 rounded bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md">Lanjut Belanja</button>
+        <a href="../beranda-kasir/BerandaKasir.html" id="btn-confirm-cancel-tx" class="min-h-[48px] px-4 rounded bg-light-error text-light-on-error font-label text-label-md inline-flex items-center justify-center">Ya, Batalkan</a>
+      </footer>
+    </dialog>
+
+  </div>
+
+  <script>
+    (function () {
+      var products = [
+        { id: 'p1', name: 'Minyak Goreng 1L', price: 18500, active: true },
+        { id: 'p2', name: 'Indomie Goreng', price: 3500, active: true },
+        { id: 'p3', name: 'Telur Ayam 1kg', price: 28000, active: true },
+        { id: 'p4', name: 'Gula Pasir 1kg', price: 17500, active: true },
+        { id: 'p5', name: 'Kopi Kapal Api 165g', price: 14000, active: true }
+      ];
+      var cart = [
+        { id: 'p1', name: 'Minyak Goreng 1L', price: 18500, qty: 1 },
+        { id: 'p2', name: 'Indomie Goreng', price: 3500, qty: 2 },
+        { id: 'p4', name: 'Gula Pasir 1kg', price: 17500, qty: 1 }
+      ];
+      try {
+        var rp = localStorage.getItem('warung_ucok_products_v1');
+        if (rp) products = JSON.parse(rp).filter(function (p) { return p.active; });
+        var rc = localStorage.getItem('warung_ucok_cart_v1');
+        if (rc) cart = JSON.parse(rc);
+      } catch (e) {}
+
+      function saveCart(c) { try { localStorage.setItem('warung_ucok_cart_v1', JSON.stringify(c)); } catch (e) {} }
+      function formatRp(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
+
+      var searchInput = document.getElementById('search-input');
+      var catalogList = document.getElementById('catalog-list');
+      var catalogEmpty = document.getElementById('catalog-empty');
+      var cartList = document.getElementById('cart-list');
+      var cartEmpty = document.getElementById('cart-empty');
+      var stickyTotal = document.getElementById('sticky-total');
+      var cartCountBadge = document.getElementById('cart-count-badge');
+      var btnPay = document.getElementById('btn-pay');
+      var cancelDialog = document.getElementById('cancel-dialog');
+
+      function renderCatalog() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var list = products.filter(function (p) { return !q || p.name.toLowerCase().indexOf(q) !== -1; });
+        if (list.length === 0) {
+          catalogList.innerHTML = '';
+          catalogEmpty.classList.remove('hidden');
+          return;
+        }
+        catalogEmpty.classList.add('hidden');
+        catalogList.innerHTML = list.map(function (p) {
+          var inCart = cart.find(function (c) { return c.id === p.id; });
+          var qtyPill = inCart
+            ? '<span class="px-2.5 py-0.5 rounded-full bg-light-primary text-light-on-primary font-mono text-mono-sm tabular-nums">' + inCart.qty + '×</span>'
+            : '<span class="w-8 h-8 rounded-full bg-light-secondary-container text-light-on-secondary-container inline-flex items-center justify-center"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span></span>';
+          return '<button type="button" data-add-id="' + p.id + '" class="min-h-[64px] bg-light-surface-container-lowest border ' + (inCart ? 'border-light-primary' : 'border-light-outline-variant') + ' rounded p-gutter-md text-left flex items-center justify-between gap-gutter-sm hover:border-light-primary active:scale-[0.99] transition-colors">' +
+            '<div class="flex-1 min-w-0">' +
+              '<span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface block truncate">' + p.name + '</span>' +
+              '<span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary tabular-nums">' + formatRp(p.price) + '</span>' +
+            '</div>' + qtyPill +
+          '</button>';
+        }).join('');
+      }
+
+      function renderCart() {
+        var total = 0, itemCount = 0;
+        cart.forEach(function (i) { total += i.price * i.qty; itemCount += i.qty; });
+        stickyTotal.textContent = formatRp(total);
+        cartCountBadge.textContent = itemCount + ' item';
+        btnPay.disabled = cart.length === 0;
+        if (cart.length === 0) {
+          cartList.innerHTML = '';
+          cartEmpty.classList.remove('hidden');
+          return;
+        }
+        cartEmpty.classList.add('hidden');
+        cartList.innerHTML = cart.map(function (item) {
+          return '<article class="bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md flex items-center justify-between gap-gutter-sm">' +
+            '<div class="flex-1 min-w-0">' +
+              '<h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">' + item.name + '</h3>' +
+              '<p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">' + formatRp(item.price * item.qty) + '</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<button type="button" data-dec-id="' + item.id + '" aria-label="Kurangi ' + item.name + '" class="w-12 h-12 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface inline-flex items-center justify-center"><span class="material-symbols-outlined text-[22px]">remove</span></button>' +
+              '<span class="min-w-[28px] text-center font-mono text-title-md text-light-on-surface tabular-nums">' + item.qty + '</span>' +
+              '<button type="button" data-inc-id="' + item.id + '" aria-label="Tambah ' + item.name + '" class="w-12 h-12 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined text-[22px]">add</span></button>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      catalogList.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-add-id]');
+        if (!btn) return;
+        var id = btn.getAttribute('data-add-id');
+        var prod = products.find(function (p) { return p.id === id; });
+        if (!prod) return;
+        var ex = cart.find(function (c) { return c.id === id; });
+        if (ex) ex.qty += 1; else cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+        saveCart(cart); renderCatalog(); renderCart();
+      });
+
+      cartList.addEventListener('click', function (e) {
+        var dec = e.target.closest('button[data-dec-id]');
+        var inc = e.target.closest('button[data-inc-id]');
+        if (dec) {
+          var id = dec.getAttribute('data-dec-id');
+          cart = cart.map(function (c) { return c.id === id ? Object.assign({}, c, { qty: c.qty - 1 }) : c; }).filter(function (c) { return c.qty > 0; });
+          saveCart(cart); renderCatalog(); renderCart();
+        } else if (inc) {
+          var id2 = inc.getAttribute('data-inc-id');
+          cart = cart.map(function (c) { return c.id === id2 ? Object.assign({}, c, { qty: c.qty + 1 }) : c; });
+          saveCart(cart); renderCatalog(); renderCart();
+        }
+      });
+
+      searchInput.addEventListener('input', renderCatalog);
+      document.getElementById('btn-cancel-tx').addEventListener('click', function () {
+        if (cart.length === 0) window.location.href = '../beranda-kasir/BerandaKasir.html'; else cancelDialog.showModal();
+      });
+      document.getElementById('btn-back').addEventListener('click', function () {
+        if (cart.length === 0) window.location.href = '../beranda-kasir/BerandaKasir.html'; else cancelDialog.showModal();
+      });
+      document.getElementById('btn-keep-tx').addEventListener('click', function () { cancelDialog.close(); });
+      document.getElementById('btn-confirm-cancel-tx').addEventListener('click', function () { saveCart([]); });
+      btnPay.addEventListener('click', function () { saveCart(cart); window.location.href = '../pembayaran-tunai/PembayaranTunai.html'; });
+
+      renderCatalog();
+      renderCart();
+    })();
+  </script>
+
+
+</body></html>

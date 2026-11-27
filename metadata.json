@@ -1,0 +1,6 @@
+{
+  "name": "Warung Ucok Rambe — Sistem Kasir",
+  "description": "Sistem Informasi Penjualan dan Kasir untuk Warung Ucok Rambe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
