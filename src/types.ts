@@ -1,38 +1,51 @@
-export type ProductCategory = 'Sembako' | 'Makanan' | 'Minuman' | 'Kebutuhan';
-
 export interface Product {
   id: string;
+  code: string;
   name: string;
   price: number;
-  category: ProductCategory;
-  stock: number;
   active: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
-export interface CartItem {
-  id: string;
+export interface DraftItem {
+  productId: string;
+  productCode: string;
   name: string;
-  price: number;
+  unitPrice: number;
   qty: number;
 }
 
-export type PaymentMethod = 'tunai' | 'qris';
+export interface DraftTransaction {
+  items: DraftItem[];
+  updatedAt: string | null;
+}
+
+export interface TransactionDetail {
+  productId: string;
+  productCode: string;
+  name: string;
+  unitPrice: number;
+  qty: number;
+  subtotal: number;
+}
 
 export interface Transaction {
   id: string;
   code: string;
   createdAt: string;
-  items: CartItem[];
+  items: TransactionDetail[];
   total: number;
-  paymentMethod: PaymentMethod;
+  paymentMethod: 'tunai';
   amountPaid: number;
   change: number;
 }
 
-export type AppView =
+export type AppPage =
   | 'beranda'
   | 'transaksi'
   | 'pembayaran'
   | 'struk'
   | 'produk'
-  | 'rekap';
+  | 'rekap'
+  | 'riwayat';
