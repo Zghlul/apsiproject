@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#FAF6EE"/>
+  <ellipse cx="200" cy="340" rx="88" ry="13" fill="#E6DAC8" opacity="0.75"/>
+  <!-- Packet body -->
+  <rect x="116" y="76" width="168" height="256" rx="18" fill="#FFFFFF" stroke="#B7C9DA" stroke-width="3"/>
+  <rect x="116" y="76" width="168" height="28" rx="10" fill="#1F6CA8"/>
+  <rect x="116" y="304" width="168" height="28" rx="10" fill="#1F6CA8"/>
+  <!-- Salt wave & badge -->
+  <path d="M116 186Q158 164 200 186T284 186V298H116V186Z" fill="#2982C4"/>
+  <circle cx="200" cy="146" r="24" fill="#E8F4FC" stroke="#2982C4" stroke-width="3"/>
+  <circle cx="192" cy="146" r="4" fill="#2982C4"/>
+  <circle cx="204" cy="140" r="3" fill="#2982C4"/>
+  <circle cx="206" cy="152" r="3.5" fill="#2982C4"/>
+  <text x="200" y="232" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="24" fill="#FFFFFF">GARAM</text>
+  <text x="200" y="256" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="700" font-size="15" fill="#DCEEFF">DAPUR BERYODIUM</text>
+  <rect x="164" y="269" width="72" height="22" rx="11" fill="#E8A317"/>
+  <text x="200" y="284" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="12" fill="#2A211B">250 G</text>
+</svg>

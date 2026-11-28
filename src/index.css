@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cabai: #B8321F;
+  --color-cabai-dark: #972616;
+  --color-cabai-soft: #FBE2DF;
+
+  --color-kunyit: #E8A317;
+  --color-kunyit-dark: #C8880B;
+  --color-kunyit-soft: #FDF0CD;
+  --color-kunyit-ink: #7A5000;
+
+  --color-daun: #2F6B3F;
+  --color-daun-dark: #245431;
+  --color-daun-soft: #DCEEE0;
+
+  --color-kertas: #FBF6EC;
+  --color-kertas-hangat: #F4ECE0;
+  --color-kertas-border: #E6DAC8;
+  --color-kartu: #FFFFFF;
+
+  --color-arang: #2A211B;
+  --color-abu: #6B5B4E;
+  --color-abu-halus: #9A8A7C;
+
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-kertas);
+    color: var(--color-arang);
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only-card {
+    box-shadow: none !important;
+    border: 1px solid #D4CCC0 !important;
+    max-width: 100% !important;
+  }
+}

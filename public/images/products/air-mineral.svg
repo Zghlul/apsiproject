@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#FAF6EE"/>
+  <ellipse cx="200" cy="348" rx="62" ry="12" fill="#E6DAC8" opacity="0.75"/>
+  <!-- Bottle cap -->
+  <rect x="176" y="48" width="48" height="24" rx="5" fill="#1D6FA5"/>
+  <rect x="172" y="68" width="56" height="8" rx="3" fill="#155784"/>
+  <!-- Neck & Bottle -->
+  <path d="M178 76H222L245 128C249 137 250 146 250 155V322C250 336 239 346 225 346H175C161 346 150 336 150 322V155C150 146 151 137 155 128L178 76Z" fill="#E5F4FC" stroke="#8BC4E6" stroke-width="3"/>
+  <!-- Water highlight -->
+  <path d="M162 158C162 146 168 135 174 125" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+  <rect x="150" y="176" width="100" height="84" fill="#1D6FA5"/>
+  <path d="M150 202Q175 188 200 202T250 202V225H150V202Z" fill="#3B9AD9"/>
+  <text x="200" y="205" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="16" fill="#FFFFFF">AIR MINERAL</text>
+  <text x="200" y="242" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="700" font-size="15" fill="#DCEEFF">600 ML</text>
+  <!-- Bottom ribs -->
+  <line x1="158" y1="286" x2="242" y2="286" stroke="#A6D5F0" stroke-width="3"/>
+  <line x1="158" y1="306" x2="242" y2="306" stroke="#A6D5F0" stroke-width="3"/>
+</svg>
