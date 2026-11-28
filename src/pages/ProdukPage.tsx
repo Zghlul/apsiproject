@@ -238,7 +238,7 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
               const soldCount = soldQtyByProductId.get(product.id) ?? 0;
               return (
                 <div className="ledger-row flex-wrap sm:flex-nowrap" key={product.id}>
-                  <div className="thumb">
+                  <div className="thumb thumb-lg">
                     <img
                       src={product.image}
                       alt=""
@@ -249,7 +249,7 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <span
-                        className={`font-semibold truncate ${
+                        className={`text-base font-semibold truncate ${
                           product.active ? 'text-arang' : 'text-abu line-through'
                         }`}
                       >
@@ -263,13 +263,13 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                         {product.active ? 'Aktif' : 'Nonaktif'}
                       </span>
                     </div>
-                    <p className="text-xs text-abu tabular-nums truncate">
+                    <p className="text-sm text-abu tabular-nums truncate">
                       {product.code} · {product.category} · {product.unit}
                       {soldCount > 0 ? ` · Terjual ${soldCount}×` : ''}
                     </p>
                   </div>
 
-                  <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-4 sm:gap-6 pl-[52px] sm:pl-0">
+                  <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-4 sm:gap-6 pl-[76px] sm:pl-0">
                     <span className="amount font-semibold text-arang text-sm sm:text-base">
                       {formatRp(product.price)}
                     </span>

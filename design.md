@@ -27,7 +27,7 @@ Motion (hanya dua): tekan tombol 1px translate (`.press`), sheet modal masuk 120
 
 ## Layout
 - Top bar: tanda warung + tanggal + status koneksi (teks, bukan badge berdenyut). Navigasi underline, bukan pill.
-- Transaksi: katalog berbaris padat kiri (thumbnail 40px, harga, stepper/qty inline) + keranjang sticky kanan berupa satu panel berisi baris-baris.
+- Transaksi: katalog berupa **etalase** 4 produk per baris di layar lebar (2 di ponsel): foto produk besar persegi di atas, lalu nama tebal dan harga mono di bawah, tombol Tambah / stepper 44px. Operator adalah orang tua, jadi pengenalan visual cepat lebih penting daripada kepadatan ledger. Tepi 1px, tanpa shadow/badge. Keranjang tetap sticky kanan berupa satu panel berisi baris-baris.
 - Beranda: satu angka uang masuk besar; pintasan dan transaksi terakhir berbentuk ledger berbaris.
 - Pembayaran: input uang tunai besar + nominal cepat + keypad; satu tombol bayar; kembalian memakai hijau.
 - Rekap/Riwayat: satu figure besar + tabel berbaris, bukan kartu metrik identik.

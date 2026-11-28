@@ -212,8 +212,8 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
   return (
     <div className="pb-20 lg:pb-0">
       <header className="rule-b pb-3">
-        <h1 className="text-xl font-semibold text-arang">Pilih produk</h1>
-        <p className="meta mt-1">Catat belanjaan, lalu bayar tunai di kasir.</p>
+        <h1 className="text-2xl font-semibold text-arang">Pilih produk</h1>
+        <p className="meta mt-1 text-sm">Catat belanjaan, lalu bayar tunai di kasir.</p>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mt-5">
@@ -232,14 +232,14 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari nama, kode, atau kategori produk…"
                 aria-label="Cari produk"
-                className="field h-10 pl-9 pr-3 text-sm"
+                className="field h-12 pl-11 pr-3 text-base"
               />
             </div>
             <select
               value={sortMode}
               onChange={(e) => setSortMode(e.target.value as SortMode)}
               aria-label="Urutkan produk"
-              className="field h-10 px-3 text-sm font-semibold sm:w-56"
+              className="field h-12 px-3 text-sm font-semibold sm:w-60"
             >
               <option value="terlaris">Urutkan: terlaris</option>
               <option value="nama">Urutkan: nama A–Z</option>
@@ -265,6 +265,7 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
             })}
           </div>
 
+          {/* Etalase kasir: foto besar dulu, lalu nama dan harga; empat per baris di layar lebar. */}
           {filteredProducts.length === 0 ? (
             <p className="meta py-8">
               Tidak ada produk yang cocok.{' '}
@@ -280,7 +281,7 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
               </button>
             </p>
           ) : (
-            <div className="ledger mt-1" role="list">
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 mt-4">
               {filteredProducts.map((product) => {
                 const inDraftQty = draftQtyMap.get(product.id) ?? 0;
                 const err = qtyErrors[product.id];
@@ -288,90 +289,89 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
                 return (
                   <div
                     key={product.id}
-                    role="listitem"
-                    className="ledger-row flex-wrap sm:flex-nowrap"
+                    className={`product-card ${inDraftQty > 0 ? 'is-in-cart' : ''}`}
                   >
                     <button
                       type="button"
                       onClick={() => openDetailModal(product)}
                       aria-label={`Lihat detail ${product.name}`}
-                      className="thumb press shrink-0 p-0"
+                      className="product-photo press"
                     >
                       <img src={product.image} alt="" loading="lazy" />
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => openDetailModal(product)}
-                      className="min-w-0 flex-1 text-left"
-                      aria-label={`Lihat detail ${product.name}`}
-                    >
-                      <span className="block truncate text-sm font-semibold text-arang">
-                        {product.name}
-                      </span>
-                      <span className="meta meta-mono block truncate">
-                        {product.code} · {product.category} · {product.unit}
-                      </span>
-                    </button>
+                    <div className="flex flex-1 flex-col gap-2 p-3 sm:p-3.5">
+                      <button
+                        type="button"
+                        onClick={() => openDetailModal(product)}
+                        className="min-w-0 text-left"
+                        aria-label={`Lihat detail ${product.name}`}
+                      >
+                        <span className="product-name line-clamp-2 block">
+                          {product.name}
+                        </span>
+                        <span className="meta meta-mono mt-1 block truncate">
+                          {product.unit} · {product.category}
+                        </span>
+                      </button>
 
-                    <span className="amount text-sm font-semibold text-arang shrink-0">
-                      {formatRp(product.price)}
-                    </span>
+                      <p className="product-price">{formatRp(product.price)}</p>
 
-                    <div className="w-full sm:w-auto flex justify-end">
                       {inDraftQty === 0 ? (
                         <button
                           type="button"
                           onClick={() => handleQuickAdd(product, 1)}
                           aria-label={`Tambah ${product.name} ke keranjang`}
-                          className="link-action press"
+                          className="btn btn-outline press w-full min-h-[44px] mt-auto"
                         >
-                          + Tambah
+                          <Plus className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
+                          Tambah
                         </button>
                       ) : (
-                        <div className="stepper press">
-                          <button
-                            type="button"
-                            onClick={() => handleStepQty(product.id, -1, inDraftQty)}
-                            aria-label={`Kurangi ${product.name}`}
-                          >
-                            <Minus className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
-                          </button>
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            min={1}
-                            aria-label={`Jumlah ${product.name}`}
-                            aria-invalid={Boolean(err)}
-                            aria-describedby={err ? `catalog-qty-error-${product.id}` : undefined}
-                            value={qtyInputs[product.id] ?? String(inDraftQty)}
-                            onChange={(e) => handleQtyTextChange(product.id, e.target.value)}
-                            onBlur={() => commitQty(product.id, inDraftQty)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') e.currentTarget.blur();
-                            }}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleStepQty(product.id, 1, inDraftQty)}
-                            aria-label={`Tambah ${product.name}`}
-                            className="is-add"
-                          >
-                            <Plus className="w-3.5 h-3.5" strokeWidth={2.25} aria-hidden="true" />
-                          </button>
+                        <div className="mt-auto">
+                          <div className="stepper press w-full justify-between">
+                            <button
+                              type="button"
+                              onClick={() => handleStepQty(product.id, -1, inDraftQty)}
+                              aria-label={`Kurangi ${product.name}`}
+                            >
+                              <Minus className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
+                            </button>
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              min={1}
+                              aria-label={`Jumlah ${product.name}`}
+                              aria-invalid={Boolean(err)}
+                              aria-describedby={err ? `catalog-qty-error-${product.id}` : undefined}
+                              value={qtyInputs[product.id] ?? String(inDraftQty)}
+                              onChange={(e) => handleQtyTextChange(product.id, e.target.value)}
+                              onBlur={() => commitQty(product.id, inDraftQty)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') e.currentTarget.blur();
+                              }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleStepQty(product.id, 1, inDraftQty)}
+                              aria-label={`Tambah ${product.name}`}
+                              className="is-add"
+                            >
+                              <Plus className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
+                            </button>
+                          </div>
+                          {err && (
+                            <p
+                              id={`catalog-qty-error-${product.id}`}
+                              role="alert"
+                              className="mt-1 text-xs font-semibold text-cabai"
+                            >
+                              {err}
+                            </p>
+                          )}
                         </div>
                       )}
                     </div>
-
-                    {err && (
-                      <p
-                        id={`catalog-qty-error-${product.id}`}
-                        role="alert"
-                        className="w-full text-xs font-semibold text-cabai"
-                      >
-                        {err}
-                      </p>
-                    )}
                   </div>
                 );
               })}
@@ -549,21 +549,16 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
             aria-modal="true"
             aria-labelledby="detail-product-title"
             onClick={(e) => e.stopPropagation()}
-            className="sheet sheet-enter p-5"
+            className="sheet sheet-enter p-5 sm:max-w-lg"
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="thumb shrink-0" aria-hidden="true">
-                  <img src={detailProduct.image} alt="" />
-                </div>
-                <div className="min-w-0">
-                  <p className="meta meta-mono">
-                    {detailProduct.code} · {detailProduct.category} · {detailProduct.unit}
-                  </p>
-                  <h2 id="detail-product-title" className="section-title text-base mt-0.5">
-                    {detailProduct.name}
-                  </h2>
-                </div>
+              <div className="min-w-0">
+                <p className="meta meta-mono">
+                  {detailProduct.code} · {detailProduct.category} · {detailProduct.unit}
+                </p>
+                <h2 id="detail-product-title" className="section-title text-lg mt-0.5">
+                  {detailProduct.name}
+                </h2>
               </div>
               <button
                 type="button"
@@ -573,6 +568,10 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
               >
                 <X className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
               </button>
+            </div>
+
+            <div className="sheet-photo mt-4">
+              <img src={detailProduct.image} alt="" />
             </div>
 
             <div className="rule-b pb-4 mt-4">
