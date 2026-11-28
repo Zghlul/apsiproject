@@ -227,57 +227,55 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
       <section aria-label="Daftar produk">
         <h2 className="section-title mb-2">Daftar produk</h2>
 
+        {/* Etalase produk: foto besar, empat per baris di layar lebar. */}
         {filteredProducts.length === 0 ? (
           <div className="rule-dashed py-10 text-center">
             <p className="font-semibold text-arang">Tidak ada produk yang cocok.</p>
             <p className="text-xs text-abu mt-1">Ubah kata kunci atau tambah produk baru.</p>
           </div>
         ) : (
-          <div className="ledger">
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 mt-3">
             {filteredProducts.map((product) => {
               const soldCount = soldQtyByProductId.get(product.id) ?? 0;
               return (
-                <div className="ledger-row flex-wrap sm:flex-nowrap" key={product.id}>
-                  <div className="thumb thumb-lg">
+                <div className="product-card" key={product.id}>
+                  <div className="product-photo relative">
                     <img
                       src={product.image}
                       alt=""
                       className={product.active ? '' : 'opacity-45 grayscale'}
                     />
+                    <span
+                      className={`absolute left-2 top-2 border-l-2 pl-1.5 text-[11px] font-bold ${
+                        product.active ? 'status-ok' : 'text-abu'
+                      }`}
+                    >
+                      {product.active ? 'Aktif' : 'Nonaktif'}
+                    </span>
                   </div>
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span
-                        className={`text-base font-semibold truncate ${
-                          product.active ? 'text-arang' : 'text-abu line-through'
+                  <div className="flex flex-1 flex-col gap-2 p-3 sm:p-3.5">
+                    <div className="min-w-0">
+                      <p
+                        className={`product-name line-clamp-2 ${
+                          product.active ? '' : 'text-abu line-through'
                         }`}
                       >
                         {product.name}
-                      </span>
-                      <span
-                        className={`status ${
-                          product.active ? 'status-ok' : 'text-abu'
-                        }`}
-                      >
-                        {product.active ? 'Aktif' : 'Nonaktif'}
-                      </span>
+                      </p>
+                      <p className="meta meta-mono mt-1 truncate">
+                        {product.code} · {product.category} · {product.unit}
+                        {soldCount > 0 ? ` · Terjual ${soldCount}×` : ''}
+                      </p>
                     </div>
-                    <p className="text-sm text-abu tabular-nums truncate">
-                      {product.code} · {product.category} · {product.unit}
-                      {soldCount > 0 ? ` · Terjual ${soldCount}×` : ''}
-                    </p>
-                  </div>
 
-                  <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-4 sm:gap-6 pl-[76px] sm:pl-0">
-                    <span className="amount font-semibold text-arang text-sm sm:text-base">
-                      {formatRp(product.price)}
-                    </span>
-                    <span className="flex items-center gap-4 shrink-0">
+                    <p className="product-price">{formatRp(product.price)}</p>
+
+                    <div className="flex gap-2 mt-auto pt-1">
                       <button
                         type="button"
                         onClick={() => openEditModal(product)}
-                        className="link-action"
+                        className="btn btn-outline press flex-1 min-h-[44px]"
                       >
                         Ubah
                       </button>
@@ -285,7 +283,7 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                         <button
                           type="button"
                           onClick={() => setTargetDeleteProduct(product)}
-                          className="link-action"
+                          className="btn btn-quiet press flex-1 min-h-[44px]"
                         >
                           Hapus
                         </button>
@@ -293,12 +291,12 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                         <button
                           type="button"
                           onClick={() => onReactivateProduct(product.id)}
-                          className="link-action"
+                          className="btn btn-quiet press flex-1 min-h-[44px]"
                         >
                           Aktifkan lagi
                         </button>
                       )}
-                    </span>
+                    </div>
                   </div>
                 </div>
               );
