@@ -35,6 +35,13 @@ class TransaksiController extends Controller
         }
 
         $draft = DraftTransaction::current();
+        $currentQty = (int) ($draft->items()->where('product_id', $product->id)->first()?->qty ?? 0);
+        if ($currentQty + (int) $data['qty'] > (int) $product->stock) {
+            throw ValidationException::withMessages([
+                'qty' => 'Stok '.$product->name.' hanya tersisa '.(int) $product->stock.'.',
+            ]);
+        }
+
         DB::transaction(function () use ($draft, $product, $data) {
             $qty = (int) $data['qty'];
             $item = $draft->items()->where('product_id', $product->id)->first();
@@ -72,6 +79,12 @@ class TransaksiController extends Controller
 
         $draft = DraftTransaction::current();
         $item = $draft->items()->where('product_id', $data['productId'])->firstOrFail();
+        $product = Product::findOrFail($item->product_id);
+        if ((int) $data['qty'] > (int) $product->stock) {
+            throw ValidationException::withMessages([
+                'qty' => 'Stok '.$product->name.' hanya tersisa '.(int) $product->stock.'.',
+            ]);
+        }
         $item->update([
             'qty' => $data['qty'],
             'subtotal' => $item->unit_price * (int) $data['qty'],
@@ -121,6 +134,17 @@ class TransaksiController extends Controller
                 ]);
             }
 
+            // Kunci stok sebelum menulis D2: jangan sampai dua pembayaran
+            // bersamaan menjual barang yang sama dua kali.
+            foreach ($items as $item) {
+                $product = Product::whereKey($item->product_id)->lockForUpdate()->first();
+                if (! $product || (int) $product->stock < (int) $item->qty) {
+                    throw ValidationException::withMessages([
+                        'amountPaid' => 'Stok '.$item->name.' tidak cukup. Transaksi belum disimpan.',
+                    ]);
+                }
+            }
+
             $transaction = Transaction::create([
                 'transaction_number' => Transaction::nextNumber(),
                 'transacted_at' => now(),
@@ -130,6 +154,15 @@ class TransaksiController extends Controller
             ]);
 
             foreach ($items as $item) {
+                $decremented = Product::whereKey($item->product_id)
+                    ->where('stock', '>=', $item->qty)
+                    ->decrement('stock', $item->qty);
+                if ($decremented !== 1) {
+                    throw ValidationException::withMessages([
+                        'amountPaid' => 'Stok '.$item->name.' berubah saat pembayaran. Transaksi belum disimpan.',
+                    ]);
+                }
+
                 $transaction->details()->create([
                     'product_id' => $item->product_id,
                     'product_code_snapshot' => $item->product_code,

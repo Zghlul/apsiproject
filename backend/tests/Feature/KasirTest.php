@@ -56,4 +56,23 @@ class KasirTest extends TestCase
         $this->getJson('/api/rekap?startDate=2026-11-10&endDate=2026-11-01')->assertStatus(422);
         $this->getJson('/api/riwayat?startDate=2026-11-10&endDate=2026-11-01')->assertStatus(422);
     }
+
+    public function test_stok_berkurang_setelah_pembayaran_berhasil(): void
+    {
+        $this->seed();
+        $this->postJson('/api/transaksi/item', ['productId' => 1, 'qty' => 2])->assertOk();
+        $this->postJson('/api/transaksi/bayar', ['amountPaid' => 50000])->assertCreated();
+
+        $this->assertDatabaseHas('products', ['id' => 1, 'stock' => 22]);
+    }
+
+    public function test_stok_tidak_cukup_ditolak_saat_menambah_item(): void
+    {
+        $this->seed();
+        $this->postJson('/api/transaksi/item', ['productId' => 1, 'qty' => 25])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.qty.0', 'Stok Minyak Goreng 1L hanya tersisa 24.');
+
+        $this->assertDatabaseCount('draft_transaction_items', 0);
+    }
 }

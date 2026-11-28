@@ -129,16 +129,20 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
 
   // Local text while typing. Validation feedback is immediate, but nothing is
   // written to the draft until the field is committed on blur.
-  const handleQtyTextChange = (productId: string, raw: string) => {
+  const handleQtyTextChange = (productId: string, raw: string, stock: number) => {
     setQtyInputs((prev) => ({ ...prev, [productId]: raw }));
-    const { error } = validateQtyText(raw);
+    const { value, error } = validateQtyText(raw);
+    const stockError =
+      !error && value !== undefined && value > stock
+        ? `Stok hanya tersisa ${stock}.`
+        : error;
     setQtyErrors((prev) => {
-      if (!error) {
+      if (!stockError) {
         const next = { ...prev };
         delete next[productId];
         return next;
       }
-      return { ...prev, [productId]: error };
+      return { ...prev, [productId]: stockError };
     });
   };
 
@@ -193,6 +197,8 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
   };
 
   const handleQuickAdd = (product: Product, qty = 1) => {
+    const current = draftQtyMap.get(product.id) ?? 0;
+    if (current + qty > (product.stock ?? 0)) return;
     clearLocalQty(product.id);
     onAddProduct(product, qty);
   };
@@ -284,6 +290,7 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
             <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 mt-4">
               {filteredProducts.map((product) => {
                 const inDraftQty = draftQtyMap.get(product.id) ?? 0;
+                const remainingStock = Math.max(0, (product.stock ?? 0) - inDraftQty);
                 const err = qtyErrors[product.id];
 
                 return (
@@ -316,16 +323,24 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
                       </button>
 
                       <p className="product-price">{formatRp(product.price)}</p>
+                      <p
+                        className={`meta-mono text-xs font-semibold ${
+                          remainingStock === 0 ? 'text-cabai' : 'text-abu'
+                        }`}
+                      >
+                        {remainingStock === 0 ? 'Stok habis' : `Sisa ${remainingStock}`}
+                      </p>
 
                       {inDraftQty === 0 ? (
                         <button
                           type="button"
+                          disabled={remainingStock === 0}
                           onClick={() => handleQuickAdd(product, 1)}
                           aria-label={`Tambah ${product.name} ke keranjang`}
                           className="btn btn-outline press w-full min-h-[44px] mt-auto"
                         >
                           <Plus className="w-4 h-4" strokeWidth={2.25} aria-hidden="true" />
-                          Tambah
+                          {remainingStock === 0 ? 'Habis' : 'Tambah'}
                         </button>
                       ) : (
                         <div className="mt-auto">
@@ -345,7 +360,9 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
                               aria-invalid={Boolean(err)}
                               aria-describedby={err ? `catalog-qty-error-${product.id}` : undefined}
                               value={qtyInputs[product.id] ?? String(inDraftQty)}
-                              onChange={(e) => handleQtyTextChange(product.id, e.target.value)}
+                              onChange={(e) =>
+                                handleQtyTextChange(product.id, e.target.value, product.stock ?? 0)
+                              }
                               onBlur={() => commitQty(product.id, inDraftQty)}
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') e.currentTarget.blur();
@@ -353,6 +370,7 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
                             />
                             <button
                               type="button"
+                              disabled={remainingStock === 0}
                               onClick={() => handleStepQty(product.id, 1, inDraftQty)}
                               aria-label={`Tambah ${product.name}`}
                               className="is-add"
@@ -429,6 +447,9 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
                         {formatRp(item.unitPrice)}
                         {item.unit ? ` · ${item.unit}` : ''}
                       </p>
+                      <p className="meta-mono text-xs text-abu">
+                        Stok tersedia {item.stock ?? 0}
+                      </p>
 
                       <div className="mt-2 flex items-center justify-between gap-2">
                         <div className="stepper press">
@@ -447,7 +468,9 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
                             aria-invalid={Boolean(err)}
                             aria-describedby={err ? `cart-qty-error-${item.productId}` : undefined}
                             value={qtyInputs[item.productId] ?? String(item.qty)}
-                            onChange={(e) => handleQtyTextChange(item.productId, e.target.value)}
+                            onChange={(e) =>
+                              handleQtyTextChange(item.productId, e.target.value, item.stock ?? 0)
+                            }
                             onBlur={() => commitQty(item.productId, item.qty)}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter') e.currentTarget.blur();
@@ -455,6 +478,7 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
                           />
                           <button
                             type="button"
+                            disabled={(item.stock ?? 0) <= item.qty}
                             onClick={() => handleStepQty(item.productId, 1, item.qty)}
                             aria-label={`Tambah jumlah ${item.name}`}
                             className="is-add"
@@ -576,6 +600,13 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
 
             <div className="rule-b pb-4 mt-4">
               <p className="figure">{formatRp(detailProduct.price)}</p>
+              <p className="meta mt-2">
+                Stok tersisa{' '}
+                {Math.max(
+                  0,
+                  (detailProduct.stock ?? 0) - (draftQtyMap.get(detailProduct.id) ?? 0)
+                )}
+              </p>
             </div>
 
             <div className="flex items-center justify-between gap-3 mt-4">
@@ -598,6 +629,10 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
                 />
                 <button
                   type="button"
+                  disabled={
+                    detailQty >=
+                    (detailProduct.stock ?? 0) - (draftQtyMap.get(detailProduct.id) ?? 0)
+                  }
                   onClick={() => setDetailQty((q) => q + 1)}
                   aria-label="Tambah jumlah beli"
                   className="is-add"
@@ -609,6 +644,10 @@ export const TransaksiPage: React.FC<TransaksiPageProps> = ({
 
             <button
               type="button"
+              disabled={
+                detailQty >
+                (detailProduct.stock ?? 0) - (draftQtyMap.get(detailProduct.id) ?? 0)
+              }
               onClick={() => {
                 handleQuickAdd(detailProduct, detailQty);
                 setDetailProduct(null);

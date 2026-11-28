@@ -263,7 +263,8 @@
     display: inline-flex; align-items: center; justify-content: center;
     color: var(--color-arang); background: transparent;
   }
-  .stepper button:hover { background: var(--color-kertas-hangat); }
+  .stepper button:hover:not(:disabled) { background: var(--color-kertas-hangat); }
+  .stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
   .stepper button.is-add { color: var(--color-cabai); }
   .stepper input {
     width: 48px; height: 44px;

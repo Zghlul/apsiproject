@@ -22,6 +22,7 @@ class ProdukController extends Controller
             'code' => 'PRD-'.str_pad((string) ((int) Product::max('id') + 1), 3, '0', STR_PAD_LEFT),
             'name' => $data['name'],
             'price' => $data['price'],
+            'stock' => $data['stock'] ?? 0,
             'category' => $data['category'] ?? 'Sembako',
             'unit' => $data['unit'] ?? 'Satuan',
             'image_url' => $data['image'] ?? null,
@@ -38,6 +39,7 @@ class ProdukController extends Controller
         $model->update([
             'name' => $data['name'],
             'price' => $data['price'],
+            'stock' => $data['stock'] ?? $model->stock,
             'category' => $data['category'] ?? $model->category,
             'unit' => $data['unit'] ?? $model->unit,
             'image_url' => array_key_exists('image', $data) ? $data['image'] : $model->image_url,
@@ -81,6 +83,7 @@ class ProdukController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:255', $unique],
             'price' => ['required', 'integer', 'min:1'],
+            'stock' => ['sometimes', 'integer', 'min:0'],
             'category' => ['sometimes', 'in:Sembako,Makanan,Minuman,Kebutuhan'],
             'unit' => ['sometimes', 'string', 'max:100'],
             'image' => ['sometimes', 'nullable', 'string', 'max:255'],

@@ -5,6 +5,7 @@ export interface Product {
   code: string;
   name: string;
   price: number;
+  stock: number;
   category: ProductCategory;
   unit: string;
   image: string;
@@ -22,6 +23,7 @@ export interface DraftItem {
   image?: string;
   unit?: string;
   qty: number;
+  stock?: number;
 }
 
 export interface DraftTransaction {

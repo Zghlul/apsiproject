@@ -31,13 +31,15 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [formName, setFormName] = useState('');
   const [formPriceRaw, setFormPriceRaw] = useState('');
+  const [formStock, setFormStock] = useState('0');
   const [formCategory, setFormCategory] = useState<ProductCategory>('Sembako');
   const [formUnit, setFormUnit] = useState('Satuan');
   const [formImage, setFormImage] = useState('/images/products/minyak-goreng.jpg');
-  const [formErrors, setFormErrors] = useState<{ name?: string; price?: string }>({});
+  const [formErrors, setFormErrors] = useState<{ name?: string; price?: string; stock?: string }>({});
   const [pendingConfirmSave, setPendingConfirmSave] = useState<{
     name: string;
     price: number;
+    stock: number;
     category: ProductCategory;
     unit: string;
     image: string;
@@ -78,6 +80,7 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
     setEditingProduct(null);
     setFormName('');
     setFormPriceRaw('');
+    setFormStock('0');
     setFormCategory('Sembako');
     setFormUnit('Bungkus');
     setFormImage('/images/products/minyak-goreng.jpg');
@@ -90,6 +93,7 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
     setEditingProduct(product);
     setFormName(product.name);
     setFormPriceRaw(String(product.price));
+    setFormStock(String(product.stock ?? 0));
     setFormCategory(product.category);
     setFormUnit(product.unit);
     setFormImage(product.image);
@@ -102,7 +106,8 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
     e.preventDefault();
     const trimmedName = formName.trim();
     const parsedPrice = Number(formPriceRaw.replace(/\D/g, ''));
-    const nextErrors: { name?: string; price?: string } = {};
+    const parsedStock = Number(formStock);
+    const nextErrors: { name?: string; price?: string; stock?: string } = {};
 
     // FR-01.5: nama tidak kosong
     if (!trimmedName) {
@@ -125,6 +130,10 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
       nextErrors.price = 'Harga harus berupa angka positif.';
     }
 
+    if (!/^\d+$/.test(formStock.trim()) || !Number.isSafeInteger(parsedStock) || parsedStock < 0) {
+      nextErrors.stock = 'Stok harus berupa bilangan bulat 0 atau lebih.';
+    }
+
     if (Object.keys(nextErrors).length > 0) {
       setFormErrors(nextErrors);
       return;
@@ -135,6 +144,7 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
     setPendingConfirmSave({
       name: trimmedName,
       price: parsedPrice,
+      stock: parsedStock,
       category: formCategory,
       unit: formUnit.trim() || 'Satuan',
       image: formImage.trim() || '/images/products/minyak-goreng.jpg',
@@ -158,6 +168,7 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
       code: nextCode,
       name: pendingConfirmSave.name,
       price: pendingConfirmSave.price,
+      stock: pendingConfirmSave.stock,
       category: pendingConfirmSave.category,
       unit: pendingConfirmSave.unit,
       image: pendingConfirmSave.image,
@@ -267,6 +278,15 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                         {product.code} · {product.category} · {product.unit}
                         {soldCount > 0 ? ` · Terjual ${soldCount}×` : ''}
                       </p>
+                      <p
+                        className={`meta-mono mt-1 text-xs font-semibold ${
+                          (product.stock ?? 0) === 0 ? 'text-cabai' : 'text-abu'
+                        }`}
+                      >
+                        {(product.stock ?? 0) === 0
+                          ? 'Stok habis'
+                          : `Sisa stok ${product.stock}`}
+                      </p>
                     </div>
 
                     <p className="product-price">{formatRp(product.price)}</p>
@@ -357,6 +377,7 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                       {pendingConfirmSave.name}
                     </p>
                     <p className="figure-sm amount mt-1">{formatRp(pendingConfirmSave.price)}</p>
+                    <p className="meta mt-1">Stok tersedia {pendingConfirmSave.stock}</p>
                   </div>
                 </div>
 
@@ -453,6 +474,31 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                       ))}
                     </select>
                   </div>
+                </div>
+
+                <div>
+                  <label htmlFor="produk-stok" className="block text-sm font-semibold text-arang mb-1">
+                    Stok tersedia
+                  </label>
+                  <input
+                    id="produk-stok"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    value={formStock}
+                    onChange={(e) => {
+                      setFormStock(e.target.value);
+                      setFormErrors((prev) => ({ ...prev, stock: undefined }));
+                    }}
+                    placeholder="Contoh: 24"
+                    className="field amount min-h-[42px] px-3 text-base"
+                  />
+                  {formErrors.stock && (
+                    <p className="mt-1 text-xs text-cabai">{formErrors.stock}</p>
+                  )}
+                  <p className="meta mt-1">
+                    Stok berkurang otomatis setelah pembayaran tunai selesai.
+                  </p>
                 </div>
 
                 <div>

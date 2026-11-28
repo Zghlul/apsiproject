@@ -2,7 +2,7 @@
 
 Frontend React + Vite (`src/`) terhubung ke backend Laravel 12 (`backend/`) lewat REST API JSON.
 Lima use case sesuai Tugas 3 Kelompok 9: UC-01 produk, UC-02 transaksi, UC-03 bayar tunai, UC-04 rekap, UC-05 riwayat.
-Tidak ada fitur di luar itu: tanpa login, pembayaran digital, pemesanan online, stok pemasok, atau akuntansi.
+Stok tersedia per produk diatur lewat Kelola Produk dan berkurang otomatis setelah pembayaran tunai selesai; transaksi dengan jumlah melebihi stok ditolak. Tidak ada fitur di luar itu: tanpa login, pembayaran digital, pemesanan online, pengadaan/stok dari pemasok, riwayat stok, atau akuntansi.
 
 ## Menjalankan
 

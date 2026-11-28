@@ -8,11 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 class Product extends Model
 {
     protected $fillable = [
-        'code', 'name', 'price', 'category', 'unit', 'image_url', 'is_popular', 'is_active',
+        'code', 'name', 'price', 'stock', 'category', 'unit', 'image_url', 'is_popular', 'is_active',
     ];
 
     protected $casts = [
         'price' => 'integer',
+        'stock' => 'integer',
         'is_popular' => 'boolean',
         'is_active' => 'boolean',
     ];
@@ -35,6 +36,7 @@ class Product extends Model
             'code' => $this->code,
             'name' => $this->name,
             'price' => (int) $this->price,
+            'stock' => (int) $this->stock,
             'category' => $this->category,
             'unit' => $this->unit,
             'image' => $this->image_url ?? '/images/products/minyak-goreng.jpg',

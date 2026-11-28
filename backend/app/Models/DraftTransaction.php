@@ -42,6 +42,7 @@ class DraftTransaction extends Model
                 'image' => $item->image_url ?? '/images/products/minyak-goreng.jpg',
                 'unit' => $item->unit ?? 'Satuan',
                 'qty' => (int) $item->qty,
+                'stock' => (int) ($item->product?->stock ?? 0),
             ])->all(),
             'updatedAt' => $this->updated_at?->toISOString(),
         ];

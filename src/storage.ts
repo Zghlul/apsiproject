@@ -25,6 +25,7 @@ export function loadProducts(): Product[] {
         code: p.code || seedMatch?.code || `PRD-${String(idx + 1).padStart(3, '0')}`,
         name: p.name || seedMatch?.name || 'Produk Warung',
         price: Number(p.price) || seedMatch?.price || 0,
+        stock: Number(p.stock ?? seedMatch?.stock ?? 0),
         category: p.category || seedMatch?.category || 'Sembako',
         unit: p.unit || seedMatch?.unit || 'Satuan',
         image: (p.image && !p.image.endsWith('.png') ? p.image : undefined) || seedMatch?.image || '/images/products/minyak-goreng.jpg',
