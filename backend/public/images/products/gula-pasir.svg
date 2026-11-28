@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#FAF6EE"/>
+  <ellipse cx="200" cy="342" rx="95" ry="14" fill="#E6DAC8" opacity="0.7"/>
+  <!-- Pouch body -->
+  <path d="M116 95C116 83 125 74 137 74H263C275 74 284 83 284 95L294 314C295 327 285 338 272 338H128C115 338 105 327 106 314L116 95Z" fill="#FFFFFF" stroke="#D5C8B5" stroke-width="3"/>
+  <path d="M116 95C116 83 125 74 137 74H263C275 74 284 83 284 95V112H116V95Z" fill="#2F6B3F"/>
+  <!-- Green band -->
+  <path d="M110 218H290L293 305C293 322 282 334 268 334H132C118 334 107 322 107 305L110 218Z" fill="#2F6B3F"/>
+  <!-- Sugar crystal emblem -->
+  <circle cx="200" cy="166" r="40" fill="#E8A317" opacity="0.18"/>
+  <rect x="172" y="145" width="26" height="26" rx="4" transform="rotate(-12 172 145)" fill="#FBF6EC" stroke="#2F6B3F" stroke-width="2.5"/>
+  <rect x="200" y="156" width="24" height="24" rx="4" transform="rotate(14 200 156)" fill="#FFFFFF" stroke="#2F6B3F" stroke-width="2.5"/>
+  <text x="200" y="255" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="25" fill="#FFFFFF">GULA PASIR</text>
+  <text x="200" y="284" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="600" font-size="16" fill="#DCEEE0">KRISTAL PUTIH</text>
+  <rect x="162" y="297" width="76" height="24" rx="12" fill="#E8A317"/>
+  <text x="200" y="314" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="13" fill="#2A211B">1 KG</text>
+</svg>

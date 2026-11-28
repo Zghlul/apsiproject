@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#FAF6EE"/>
+  <ellipse cx="200" cy="340" rx="88" ry="14" fill="#E6DAC8" opacity="0.75"/>
+  <!-- Can rim top -->
+  <ellipse cx="200" cy="94" rx="74" ry="16" fill="#CBD5DF" stroke="#9BA8B4" stroke-width="3"/>
+  <ellipse cx="200" cy="94" rx="64" ry="11" fill="#E6ECF2"/>
+  <!-- Can body -->
+  <path d="M126 94V320C126 330 159 338 200 338C241 338 274 330 274 320V94" fill="#1D5A9E"/>
+  <rect x="126" y="114" width="148" height="196" fill="#FFFFFF"/>
+  <rect x="126" y="114" width="148" height="60" fill="#1D5A9E"/>
+  <!-- Milk splash -->
+  <path d="M126 218Q165 196 200 220T274 214V274H126V218Z" fill="#EBF4FF"/>
+  <text x="200" y="146" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="18" fill="#FFFFFF">SUSU KENTAL</text>
+  <text x="200" y="166" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="700" font-size="14" fill="#DCEEFF">MANIS</text>
+  <text x="200" y="255" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="22" fill="#1D5A9E">KREMER</text>
+  <rect x="164" y="274" width="72" height="22" rx="11" fill="#E8A317"/>
+  <text x="200" y="289" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="12" fill="#2A211B">370 G</text>
+  <path d="M126 320C126 330 159 338 200 338C241 338 274 330 274 320" stroke="#9BA8B4" stroke-width="4" fill="none"/>
+</svg>

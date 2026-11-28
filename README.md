@@ -55,7 +55,22 @@ produk terjual dinonaktifkan, dan penolakan periode terbalik.
 
 Semua response memakai nama field yang sama dengan `src/types.ts` (`productId`, `unitPrice`, `amountPaid`, `change`, dll).
 
+## Build & deploy (penting)
+
+Frontend tidak disajikan oleh Vite di produksi. Laravel menyajikan `backend/public/index.html`
+untuk semua rute non-API. Setiap kali mengubah `src/`, jalankan:
+
+```bash
+npm run build
+cp -a dist/. backend/public/
+```
+
+Tanpa langkah kedua, pengunjung tetap melihat bundle lama meskipun sumber sudah berubah.
+
 ## Catatan ruang lingkup
 
 Satu pengelola, satu daftar belanja aktif (D3), pembayaran tunai saja.
 `APP_DEBUG=true` hanya untuk lokal; hosting harus `false`.
+
+Pedoman tampilan ada di [design.md](design.md): buku jurnal meja kasir, kertas + garis,
+satu aksi utama per layar, satu aksen cabai.
