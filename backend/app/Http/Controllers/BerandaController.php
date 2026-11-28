@@ -2,20 +2,22 @@
 
 namespace App\Http\Controllers;
 
-use Inertia\Inertia;
-use Inertia\Response;
+use App\Models\DraftTransaction;
+use App\Models\Product;
+use App\Models\Transaction;
 
+/** Beranda: data yang dipakai BerandaPage, semua berasal dari D1, D2, D3. */
 class BerandaController extends Controller
 {
-    /**
-     * Tampilkan halaman Beranda pengelola warung.
-     * TODO: Ambil ringkasan hari ini dari D2 dan status D3 aktif.
-     */
-    public function index(): Response
+    public function index()
     {
-        return Inertia::render('BerandaPage', [
-            // 'todaySummary' => ...,
-            // 'recentTransactions' => ...,
+        return response()->json([
+            'products' => Product::orderBy('id')->get()->map(fn (Product $product) => $product->front()),
+            'draft' => DraftTransaction::current()->front(),
+            'transactions' => Transaction::with('details')
+                ->orderByDesc('transacted_at')
+                ->get()
+                ->map(fn (Transaction $transaction) => $transaction->front()),
         ]);
     }
 }

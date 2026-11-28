@@ -1,25 +1,24 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AlertCircle, ArrowRight, Banknote, Clock, Printer, X } from 'lucide-react';
 import { StatusBadge } from '../components/StatusBadge';
 import { Transaction } from '../types';
-import {
-  formatDateTime,
-  formatRp,
-  isWithinDateRange,
-  toDateInputValue,
-} from '../utils/format';
+import { api, RiwayatSummary } from '../api';
+import { formatDateTime, formatRp, toDateInputValue } from '../utils/format';
 
 interface RiwayatPageProps {
-  transactions: Transaction[];
   onViewReceipt: (tx: Transaction) => void;
 }
 
 type PresetPeriod = 'hari_ini' | '7_hari' | 'bulan_ini' | 'semua' | 'kustom';
 
-export const RiwayatPage: React.FC<RiwayatPageProps> = ({
-  transactions,
-  onViewReceipt,
-}) => {
+const EMPTY_SUMMARY: RiwayatSummary = {
+  count: 0,
+  totalIncome: 0,
+  totalCashReceived: 0,
+  totalChange: 0,
+};
+
+export const RiwayatPage: React.FC<RiwayatPageProps> = ({ onViewReceipt }) => {
   const todayStr = toDateInputValue(new Date());
   const [preset, setPreset] = useState<PresetPeriod>('semua');
   const [startDate, setStartDate] = useState(todayStr);
@@ -50,26 +49,31 @@ export const RiwayatPage: React.FC<RiwayatPageProps> = ({
   const isInvalidRange =
     preset !== 'semua' && Boolean(startDate && endDate && endDate < startDate);
 
-  // FR-05.2: Hanya membaca Transaksi Final di D2
-  const filteredTransactions = useMemo(() => {
-    if (isInvalidRange) return [];
-    if (preset === 'semua') return transactions;
-    return transactions.filter((tx) =>
-      isWithinDateRange(tx.createdAt, startDate, endDate)
-    );
-  }, [transactions, preset, startDate, endDate, isInvalidRange]);
+  // FR-05.1 - FR-05.5: filter dan agregasi uang masuk dilakukan backend.
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [summary, setSummary] = useState<RiwayatSummary>(EMPTY_SUMMARY);
 
-  const summary = useMemo(() => {
-    const totalUangMasuk = filteredTransactions.reduce((sum, tx) => sum + tx.total, 0);
-    const totalCashReceived = filteredTransactions.reduce((sum, tx) => sum + tx.amountPaid, 0);
-    const totalChange = filteredTransactions.reduce((sum, tx) => sum + tx.change, 0);
-    return {
-      count: filteredTransactions.length,
-      totalUangMasuk,
-      totalCashReceived,
-      totalChange,
-    };
-  }, [filteredTransactions]);
+  useEffect(() => {
+    if (isInvalidRange) {
+      setTransactions([]);
+      setSummary(EMPTY_SUMMARY);
+      return;
+    }
+    const params = preset === 'semua' ? {} : { startDate, endDate };
+    let active = true;
+    api.riwayat(params)
+      .then((result) => {
+        if (!active) return;
+        setTransactions(result.transactions);
+        setSummary(result.summary);
+      })
+      .catch(() => {
+        if (!active) return;
+        setTransactions([]);
+        setSummary(EMPTY_SUMMARY);
+      });
+    return () => { active = false; };
+  }, [preset, startDate, endDate, isInvalidRange]);
 
   return (
     <div className="space-y-6">
@@ -179,7 +183,7 @@ export const RiwayatPage: React.FC<RiwayatPageProps> = ({
               Total Uang Masuk Periode Ini
             </span>
             <p className="text-3xl sm:text-4xl font-extrabold text-daun tabular-nums">
-              {formatRp(summary.totalUangMasuk)}
+              {formatRp(summary.totalIncome)}
             </p>
           </div>
           <div className="text-left sm:text-right text-xs sm:text-sm text-daun/90 space-y-0.5">
@@ -202,7 +206,7 @@ export const RiwayatPage: React.FC<RiwayatPageProps> = ({
       </div>
 
       {/* List Transaksi (FR-05.3, FR-05.4) */}
-      {!isInvalidRange && filteredTransactions.length === 0 ? (
+      {!isInvalidRange && transactions.length === 0 ? (
         <div className="bg-kartu border border-kertas-border rounded-2xl p-10 text-center space-y-2 shadow-xs">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-kertas-hangat text-abu-halus flex items-center justify-center">
             <Clock className="w-6 h-6" strokeWidth={2} />
@@ -215,7 +219,7 @@ export const RiwayatPage: React.FC<RiwayatPageProps> = ({
       ) : (
         !isInvalidRange && (
           <div className="bg-kartu border border-kertas-border rounded-2xl divide-y divide-kertas-border shadow-xs overflow-hidden">
-            {filteredTransactions.map((tx) => (
+            {transactions.map((tx) => (
               <button
                 key={tx.id}
                 type="button"

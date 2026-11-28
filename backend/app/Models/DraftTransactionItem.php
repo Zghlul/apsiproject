@@ -4,16 +4,26 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * Item Daftar Belanja Sementara pada D3 (SRS 4.2)
- */
 class DraftTransactionItem extends Model
 {
     protected $fillable = [
-        'draft_transaction_id',
-        'product_id',
-        'unit_price',
-        'qty',
-        'subtotal',
+        'draft_transaction_id', 'product_id', 'product_code', 'name',
+        'unit_price', 'qty', 'subtotal', 'image_url', 'unit',
     ];
+
+    protected $casts = [
+        'unit_price' => 'integer',
+        'qty' => 'integer',
+        'subtotal' => 'integer',
+    ];
+
+    public function draftTransaction()
+    {
+        return $this->belongsTo(DraftTransaction::class);
+    }
+
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
+    }
 }

@@ -2,31 +2,45 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Transaction;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 
+/** UC-05 — Riwayat transaksi final dan uang masuk, hanya baca D2. */
 class RiwayatController extends Controller
 {
-    /**
-     * FR-05.1, FR-05.2, FR-05.4, FR-05.5: Riwayat transaksi final & total uang masuk (D2).
-     */
-    public function index(Request $request): Response
+    public function index(Request $request)
     {
-        // TODO: Validasi rentang tanggal dan ambil Transaksi Final dari D2.
-        return Inertia::render('RiwayatPage', [
-            // 'transactions' => ...,
-            // 'totalIncome' => ...,
+        $filters = $request->validate([
+            'startDate' => ['sometimes', 'date_format:Y-m-d'],
+            'endDate' => ['sometimes', 'date_format:Y-m-d', 'after_or_equal:startDate'],
+        ]);
+
+        $query = Transaction::with('details')->orderByDesc('transacted_at');
+        if (! empty($filters['startDate'])) {
+            $query->whereDate('transacted_at', '>=', $filters['startDate']);
+        }
+        if (! empty($filters['endDate'])) {
+            $query->whereDate('transacted_at', '<=', $filters['endDate']);
+        }
+
+        $transactions = $query->get();
+        $front = $transactions->map(fn (Transaction $t) => $t->front())->all();
+
+        return response()->json([
+            'transactions' => $front,
+            'summary' => [
+                'count' => $transactions->count(),
+                'totalIncome' => (int) $transactions->sum('total'),
+                'totalCashReceived' => (int) $transactions->sum('amount_received'),
+                'totalChange' => (int) $transactions->sum('change_amount'),
+            ],
         ]);
     }
 
-    /**
-     * FR-05.3: Rincian / struk satu transaksi final.
-     */
-    public function show(int $transaction): Response
+    public function show(int $transaction)
     {
-        return Inertia::render('StrukPage', [
-            // 'transaction' => ...,
-        ]);
+        return response()->json(
+            Transaction::with('details')->findOrFail($transaction)->front()
+        );
     }
 }

@@ -2,78 +2,150 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\RedirectResponse;
+use App\Models\DraftTransaction;
+use App\Models\DraftTransactionItem;
+use App\Models\Product;
+use App\Models\Transaction;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
+/** UC-02 + UC-03 — Daftar belanja sementara (D3) dan pembayaran tunai (D2). */
 class TransaksiController extends Controller
 {
-    /**
-     * FR-02.1, FR-02.8: Tampilkan halaman buat transaksi & Daftar Belanja Sementara (D3).
-     */
-    public function index(): Response
+    public function index()
     {
-        return Inertia::render('TransaksiPage', [
-            // 'products' => ..., // hanya produk aktif dari D1
-            // 'draft' => ...,    // isi D3 Transaksi Sementara
+        return response()->json([
+            'products' => Product::where('is_active', true)->orderBy('id')->get()
+                ->map(fn (Product $p) => $p->front()),
+            'draft' => DraftTransaction::current()->front(),
         ]);
     }
 
-    /**
-     * FR-02.2, FR-02.5, FR-02.10: Tambah produk ke D3 dengan menyalin harga dari D1.
-     */
-    public function addItem(Request $request): RedirectResponse
+    public function addItem(Request $request)
     {
-        // TODO: Implementasi penambahan item ke D3 dan hitung ulang subtotal/total.
-        return back();
-    }
-
-    /**
-     * FR-02.4, FR-02.7: Ubah jumlah item pada D3.
-     */
-    public function updateItem(Request $request, int $item): RedirectResponse
-    {
-        // TODO: Validasi jumlah > 0 dan perbarui D3.
-        return back();
-    }
-
-    /**
-     * Hapus satu item dari D3.
-     */
-    public function removeItem(int $item): RedirectResponse
-    {
-        // TODO: Hapus item dari D3.
-        return back();
-    }
-
-    /**
-     * FR-02.9, AB-04: Batalkan transaksi berjalan (kosongkan D3 tanpa menulis D2).
-     */
-    public function cancel(): RedirectResponse
-    {
-        // TODO: Kosongkan D3 Transaksi Sementara.
-        return back();
-    }
-
-    /**
-     * FR-03.1: Halaman pencatatan pembayaran tunai.
-     */
-    public function paymentPage(): Response
-    {
-        return Inertia::render('PembayaranPage', [
-            // 'draft' => ...,
+        $data = $request->validate([
+            'productId' => ['required', 'exists:products,id'],
+            'qty' => ['required', 'integer', 'min:1'],
         ]);
+
+        $product = Product::findOrFail($data['productId']);
+        if (! $product->is_active) {
+            throw ValidationException::withMessages(['productId' => 'Produk tidak tersedia.']);
+        }
+
+        $draft = DraftTransaction::current();
+        DB::transaction(function () use ($draft, $product, $data) {
+            $qty = (int) $data['qty'];
+            $item = $draft->items()->where('product_id', $product->id)->first();
+
+            if ($item) {
+                $item->update([
+                    'qty' => $item->qty + $qty,
+                    'subtotal' => $product->price * ($item->qty + $qty),
+                ]);
+            } else {
+                $draft->items()->create([
+                    'product_id' => $product->id,
+                    'product_code' => $product->code,
+                    'name' => $product->name,
+                    'unit_price' => $product->price,
+                    'qty' => $qty,
+                    'subtotal' => $product->price * $qty,
+                    'image_url' => $product->image_url,
+                    'unit' => $product->unit,
+                ]);
+            }
+
+            $draft->recalculateTotal();
+        });
+
+        return response()->json($draft->fresh()->front());
     }
 
-    /**
-     * FR-03.2 - FR-03.8: Proses pembayaran tunai (D3 -> D2 secara atomik).
-     */
-    public function pay(Request $request): RedirectResponse
+    public function updateItem(Request $request)
     {
-        // TODO:
-        // 1. Cek uang diterima >= total D3 (jika kurang, kembalikan pesan Pembayaran Gagal & pertahankan D3).
-        // 2. Dalam DB::transaction: simpan Transaksi Final ke D2 + detailnya, lalu kosongkan D3.
-        return back();
+        $data = $request->validate([
+            'productId' => ['required'],
+            'qty' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $draft = DraftTransaction::current();
+        $item = $draft->items()->where('product_id', $data['productId'])->firstOrFail();
+        $item->update([
+            'qty' => $data['qty'],
+            'subtotal' => $item->unit_price * (int) $data['qty'],
+        ]);
+        $draft->recalculateTotal();
+
+        return response()->json($draft->fresh()->front());
+    }
+
+    public function removeItem(Request $request)
+    {
+        $data = $request->validate(['productId' => ['required']]);
+        $draft = DraftTransaction::current();
+        $draft->items()->where('product_id', $data['productId'])->delete();
+        $draft->recalculateTotal();
+
+        return response()->json($draft->fresh()->front());
+    }
+
+    /** AB-04: batalkan transaksi, D3 dikosongkan tanpa menulis D2. */
+    public function cancel()
+    {
+        $draft = DraftTransaction::current();
+        $draft->items()->delete();
+        $draft->recalculateTotal();
+
+        return response()->json($draft->fresh()->front());
+    }
+
+    /** UC-03: D3 -> D2 secara atomik; D3 hanya dikosongkan setelah D2 tersimpan. */
+    public function pay(Request $request)
+    {
+        $data = $request->validate(['amountPaid' => ['required', 'integer', 'min:0']]);
+
+        $transaction = DB::transaction(function () use ($data) {
+            $draft = DraftTransaction::whereKey(1)->lockForUpdate()->firstOrFail();
+            $items = $draft->items()->orderBy('id')->get();
+
+            if ($items->isEmpty()) {
+                throw ValidationException::withMessages(['amountPaid' => 'Daftar belanja kosong.']);
+            }
+
+            $total = (int) $items->sum('subtotal');
+            if ($data['amountPaid'] < $total) {
+                throw ValidationException::withMessages([
+                    'amountPaid' => 'Pembayaran gagal: uang kurang Rp'.number_format($total - $data['amountPaid'], 0, ',', '.').'. Transaksi belum disimpan.',
+                ]);
+            }
+
+            $transaction = Transaction::create([
+                'transaction_number' => Transaction::nextNumber(),
+                'transacted_at' => now(),
+                'total' => $total,
+                'amount_received' => $data['amountPaid'],
+                'change_amount' => $data['amountPaid'] - $total,
+            ]);
+
+            foreach ($items as $item) {
+                $transaction->details()->create([
+                    'product_id' => $item->product_id,
+                    'product_code_snapshot' => $item->product_code,
+                    'product_name_snapshot' => $item->name,
+                    'unit_price_snapshot' => $item->unit_price,
+                    'qty' => $item->qty,
+                    'subtotal' => $item->subtotal,
+                ]);
+            }
+
+            $draft->items()->delete();
+            $draft->update(['total' => 0]);
+
+            return $transaction;
+        });
+
+        return response()->json($transaction->load('details')->front(), 201);
     }
 }

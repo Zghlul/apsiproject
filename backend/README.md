@@ -1,18 +1,59 @@
-# Kerangka Backend Laravel + Inertia (Belum Diisi / Skeleton)
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Direktori ini berisi **dokumen dan kerangka struktur Laravel + Inertia.js (React)** untuk **Sistem Informasi Penjualan Warung Ucok Rambe** sesuai BRD, PRD, dan SRS (Rilis 1).
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-> **Status saat ini:** Hanya kerangka struktur (*skeleton* / *stub*) tanpa implementasi logika backend maupun koneksi database. Seluruh tampilan frontend aktif berjalan di root proyek (`src/`) menggunakan Vite + React.
+## About Laravel
 
-## Pemetaan Struktur ke Dokumen SRS
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-| Komponen Laravel | Fungsi | Referensi SRS / DFD |
-|---|---|---|
-| `routes/web.php` | Definisi rute Inertia halaman & aksi | UC-01 s.d. UC-05 |
-| `ProdukController.php` & `Product.php` | Kelola data produk & harga | FR-01 / Proses 1.0 / **D1 Produk** |
-| `TransaksiController.php` & `DraftTransaction*.php` | Transaksi berjalan & pembayaran tunai | FR-02, FR-03 / Proses 2.0 & 3.0 / **D3 Transaksi Sementara** |
-| `Transaction.php` & `TransactionDetail.php` | Penyimpanan transaksi final | FR-03.5 / **D2 Transaksi** |
-| `RekapController.php` | Rekap barang keluar per produk | FR-04 / Proses 4.0 (hanya baca D2) |
-| `RiwayatController.php` | Riwayat transaksi & uang masuk | FR-05 / Proses 5.0 (hanya baca D2) |
-| `database/migrations/` | Rancangan tabel D1, D3, dan D2 | Bagian 4 SRS |
-| `resources/views/app.blade.php` & `resources/js/app.tsx` | Titik masuk Inertia.js + React | Frontend `src/pages/*` |
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
+
+## Learning Laravel
+
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+
+If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+
+## Laravel Sponsors
+
+We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+
+### Premium Partners
+
+- **[Vehikl](https://vehikl.com)**
+- **[Tighten Co.](https://tighten.co)**
+- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
+- **[64 Robots](https://64robots.com)**
+- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
+- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
+- **[Redberry](https://redberry.international/laravel-development)**
+- **[Active Logic](https://activelogic.com)**
+
+## Contributing
+
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+
+## Code of Conduct
+
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+
+## Security Vulnerabilities
+
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+
+## License
+
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

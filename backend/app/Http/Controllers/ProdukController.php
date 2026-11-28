@@ -2,56 +2,89 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\RedirectResponse;
+use App\Models\Product;
+use App\Models\TransactionDetail;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Validation\Rule;
 
+/** UC-01 — Kelola Data Produk dan Harga (D1). */
 class ProdukController extends Controller
 {
-    /**
-     * FR-01.1: Tampilkan daftar produk (D1 Produk).
-     */
-    public function index(): Response
+    public function index()
     {
-        return Inertia::render('ProdukPage', [
-            // 'products' => ...,
+        return response()->json(Product::orderBy('id')->get()->map(fn (Product $p) => $p->front()));
+    }
+
+    public function store(Request $request)
+    {
+        $data = $this->validateProduct($request);
+        $product = Product::create([
+            'code' => 'PRD-'.str_pad((string) ((int) Product::max('id') + 1), 3, '0', STR_PAD_LEFT),
+            'name' => $data['name'],
+            'price' => $data['price'],
+            'category' => $data['category'] ?? 'Sembako',
+            'unit' => $data['unit'] ?? 'Satuan',
+            'image_url' => $data['image'] ?? null,
+            'is_popular' => $data['isPopular'] ?? false,
         ]);
+
+        return response()->json($product->front(), 201);
     }
 
-    /**
-     * FR-01.2, FR-01.5, FR-01.7: Tambah produk baru ke D1.
-     */
-    public function store(Request $request): RedirectResponse
+    public function update(Request $request, int $product)
     {
-        // TODO: Validasi nama tidak kosong, unik terhadap produk aktif, harga > 0.
-        return back();
+        $model = Product::findOrFail($product);
+        $data = $this->validateProduct($request, $model->id);
+        $model->update([
+            'name' => $data['name'],
+            'price' => $data['price'],
+            'category' => $data['category'] ?? $model->category,
+            'unit' => $data['unit'] ?? $model->unit,
+            'image_url' => array_key_exists('image', $data) ? $data['image'] : $model->image_url,
+            'is_popular' => $data['isPopular'] ?? $model->is_popular,
+        ]);
+
+        return response()->json($model->front());
     }
 
-    /**
-     * FR-01.3, FR-01.8: Ubah nama/harga produk di D1 (tidak mengubah transaksi lama di D2).
-     */
-    public function update(Request $request, int $product): RedirectResponse
+    public function destroy(int $product)
     {
-        // TODO: Validasi dan perbarui data produk D1.
-        return back();
+        $model = Product::findOrFail($product);
+
+        // 3a UC-01: produk pernah terjual -> nonaktifkan agar D2 tetap utuh.
+        if (TransactionDetail::where('product_id', $model->id)->exists()) {
+            $model->update(['is_active' => false]);
+
+            return response()->json(['deleted' => false, 'product' => $model->front()]);
+        }
+
+        $model->delete();
+
+        return response()->json(['deleted' => true]);
     }
 
-    /**
-     * FR-01.4, AB-07: Hapus produk, atau nonaktifkan jika pernah terjual di D2.
-     */
-    public function destroy(int $product): RedirectResponse
+    public function activate(int $product)
     {
-        // TODO: Cek apakah produk pernah terjual di transaction_details; jika ya nonaktifkan.
-        return back();
+        $model = Product::findOrFail($product);
+        $model->update(['is_active' => true]);
+
+        return response()->json($model->front());
     }
 
-    /**
-     * Aktifkan kembali produk nonaktif.
-     */
-    public function activate(int $product): RedirectResponse
+    private function validateProduct(Request $request, ?int $ignoreId = null): array
     {
-        // TODO: Ubah status produk menjadi aktif.
-        return back();
+        $unique = Rule::unique('products', 'name')->where(fn ($query) => $query->where('is_active', 1));
+        if ($ignoreId !== null) {
+            $unique->ignore($ignoreId);
+        }
+
+        return $request->validate([
+            'name' => ['required', 'string', 'max:255', $unique],
+            'price' => ['required', 'integer', 'min:1'],
+            'category' => ['sometimes', 'in:Sembako,Makanan,Minuman,Kebutuhan'],
+            'unit' => ['sometimes', 'string', 'max:100'],
+            'image' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'isPopular' => ['sometimes', 'boolean'],
+        ]);
     }
 }

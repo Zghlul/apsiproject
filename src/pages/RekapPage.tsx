@@ -1,19 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, BarChart2, Download } from 'lucide-react';
-import { Transaction } from '../types';
-import {
-  formatRp,
-  isWithinDateRange,
-  toDateInputValue,
-} from '../utils/format';
-
-interface RekapPageProps {
-  transactions: Transaction[];
-}
+import { api, RecapRow } from '../api';
+import { formatRp, toDateInputValue } from '../utils/format';
 
 type PresetPeriod = 'hari_ini' | '7_hari' | 'bulan_ini' | 'semua' | 'kustom';
 
-export const RekapPage: React.FC<RekapPageProps> = ({ transactions }) => {
+export const RekapPage: React.FC = () => {
   const todayStr = toDateInputValue(new Date());
   const [preset, setPreset] = useState<PresetPeriod>('semua');
   const [startDate, setStartDate] = useState(todayStr);
@@ -43,41 +35,21 @@ export const RekapPage: React.FC<RekapPageProps> = ({ transactions }) => {
   const isInvalidRange =
     preset !== 'semua' && Boolean(startDate && endDate && endDate < startDate);
 
-  // FR-04.2 & FR-04.3: Hanya membaca dari D2 (Transaksi Final)
-  const filteredTransactions = useMemo(() => {
-    if (isInvalidRange) return [];
-    if (preset === 'semua') return transactions;
-    return transactions.filter((tx) =>
-      isWithinDateRange(tx.createdAt, startDate, endDate)
-    );
-  }, [transactions, preset, startDate, endDate, isInvalidRange]);
+  // FR-04.2 - FR-04.4: agregasi D2 dilakukan backend, frontend hanya menampilkan.
+  const [recapRows, setRecapRows] = useState<RecapRow[]>([]);
 
-  const recapRows = useMemo(() => {
-    const map = new Map<
-      string,
-      { productCode: string; name: string; qty: number; revenue: number }
-    >();
-
-    filteredTransactions.forEach((tx) => {
-      tx.items.forEach((item) => {
-        const key = `${item.productId}::${item.name}`;
-        const existing = map.get(key);
-        if (existing) {
-          existing.qty += item.qty;
-          existing.revenue += item.subtotal;
-        } else {
-          map.set(key, {
-            productCode: item.productCode,
-            name: item.name,
-            qty: item.qty,
-            revenue: item.subtotal,
-          });
-        }
-      });
-    });
-
-    return Array.from(map.values()).sort((a, b) => b.qty - a.qty);
-  }, [filteredTransactions]);
+  useEffect(() => {
+    if (isInvalidRange) {
+      setRecapRows([]);
+      return;
+    }
+    const params = preset === 'semua' ? {} : { startDate, endDate };
+    let active = true;
+    api.rekap(params)
+      .then((result) => { if (active) setRecapRows(result.recap); })
+      .catch(() => { if (active) setRecapRows([]); });
+    return () => { active = false; };
+  }, [preset, startDate, endDate, isInvalidRange]);
 
   const totalUnits = useMemo(
     () => recapRows.reduce((sum, r) => sum + r.qty, 0),
