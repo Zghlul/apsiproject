@@ -120,7 +120,7 @@ export default function App() {
   return (
     <AppShell currentPage={page} draftItemCount={draftItemCount} onNavigate={setPage}>
       {error && (
-        <div role="alert" className="mb-5 border-l-2 border-cabai bg-cabai-soft/50 px-3 py-2 text-sm font-semibold text-cabai">
+        <div role="alert" className="mb-5 rounded-xl border-2 border-cabai bg-cabai-soft px-4 py-3 text-sm font-bold text-cabai">
           {error}
         </div>
       )}

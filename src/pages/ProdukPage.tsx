@@ -1,4 +1,15 @@
 import React, { useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  Check,
+  Package,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { PRODUCT_CATEGORIES, SEED_PRODUCTS } from '../data/seed';
 import { Product, ProductCategory, Transaction } from '../types';
 import { formatNumberInput, formatRp } from '../utils/format';
@@ -154,14 +165,9 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
   const handleConfirmSave = () => {
     if (!pendingConfirmSave) return;
     const now = new Date().toISOString();
-    // Kode baru tidak boleh memakai kode yang masih dipakai, termasuk setelah penghapusan.
-    const usedCodes = new Set(products.map((p) => p.code));
-    let nextNumber = products.length + 1;
-    while (usedCodes.has(`PRD-${String(nextNumber).padStart(3, '0')}`)) {
-      nextNumber += 1;
-    }
     const nextCode =
-      editingProduct?.code ?? `PRD-${String(nextNumber).padStart(3, '0')}`;
+      editingProduct?.code ??
+      `PRD-${String(products.length + 1).padStart(3, '0')}`;
 
     onSaveProduct({
       id: editingProduct ? editingProduct.id : `p-${Date.now()}`,
@@ -186,149 +192,184 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
     ? soldQtyByProductId.get(targetDeleteProduct.id) ?? 0
     : 0;
 
-  const statusTabs = [
-    { id: 'semua' as const, label: 'Semua', count: counts.total },
-    { id: 'aktif' as const, label: 'Aktif', count: counts.active },
-    { id: 'nonaktif' as const, label: 'Nonaktif', count: counts.inactive },
-  ];
-
   return (
-    <div className="space-y-5">
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 rule-b pb-4">
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-arang">Produk &amp; harga</h1>
-          <p className="meta mt-1">
-            Perubahan harga berlaku untuk transaksi berikutnya; struk lama tetap utuh.
+          <h1 className="text-2xl font-extrabold text-arang tracking-tight">
+            Kelola Data Produk &amp; Harga
+          </h1>
+          <p className="text-sm text-abu">
+            Perubahan harga hanya berlaku untuk transaksi baru; transaksi final lama tidak berubah
+            (AB-08).
           </p>
         </div>
+
+        {/* Tombol Kunyit "Tambah Produk" persis dari asset desain */}
         <button
           type="button"
           onClick={openAddModal}
-          className="btn btn-solid press min-h-[44px] shrink-0"
+          className="min-h-[48px] px-5 rounded-xl bg-kunyit hover:bg-kunyit-dark text-arang font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-xs transition-colors shrink-0 cursor-pointer"
         >
-          Tambah produk
+          <Plus className="w-5 h-5" strokeWidth={2.25} />
+          Tambah Produk
         </button>
-      </header>
+      </div>
 
-      <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Cari nama atau kode produk"
-          aria-label="Cari produk"
-          className="field min-h-[42px] px-3 text-sm flex-1 min-w-0"
-        />
-        <div className="tabbar shrink-0" role="group" aria-label="Filter status produk">
-          {statusTabs.map((tab) => (
+      {/* Search & Filter Tabs */}
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div className="relative flex-1">
+          <Search
+            className="w-5 h-5 text-abu-halus absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
+            strokeWidth={2}
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari nama atau kode produk..."
+            aria-label="Cari produk"
+            className="w-full min-h-[48px] pl-12 pr-4 rounded-xl bg-kartu border border-kertas-border text-base text-arang placeholder:text-abu-halus focus:outline-none focus:border-cabai focus:ring-2 focus:ring-cabai/15 shadow-xs"
+          />
+        </div>
+
+        <div className="flex items-center gap-1.5 bg-kartu border border-kertas-border rounded-xl p-1 shadow-xs">
+          {(
+            [
+              { id: 'semua', label: `Semua (${counts.total})` },
+              { id: 'aktif', label: `Aktif (${counts.active})` },
+              { id: 'nonaktif', label: `Nonaktif (${counts.inactive})` },
+            ] as const
+          ).map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              aria-pressed={statusFilter === tab.id}
-              className={`tab ${statusFilter === tab.id ? 'is-active' : 'text-abu'}`}
+              className={`min-h-[38px] px-3.5 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                statusFilter === tab.id
+                  ? 'bg-cabai text-white'
+                  : 'text-abu hover:text-arang'
+              }`}
             >
               {tab.label}
-              <span className="tab-count">{tab.count}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <section aria-label="Daftar produk">
-        <h2 className="section-title mb-2">Daftar produk</h2>
-
-        {/* Etalase produk: foto besar, empat per baris di layar lebar. */}
-        {filteredProducts.length === 0 ? (
-          <div className="rule-dashed py-10 text-center">
-            <p className="font-semibold text-arang">Tidak ada produk yang cocok.</p>
-            <p className="text-xs text-abu mt-1">Ubah kata kunci atau tambah produk baru.</p>
+      {/* Product List */}
+      {filteredProducts.length === 0 ? (
+        <div className="bg-kartu border border-kertas-border rounded-2xl p-10 text-center space-y-2 shadow-xs">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-kertas-hangat text-abu-halus flex items-center justify-center">
+            <Package className="w-6 h-6" strokeWidth={2} />
           </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 mt-3">
-            {filteredProducts.map((product) => {
-              const soldCount = soldQtyByProductId.get(product.id) ?? 0;
-              return (
-                <div className="product-card" key={product.id}>
-                  <div className="product-photo relative">
+          <p className="text-base font-bold text-arang">Tidak ada produk yang cocok</p>
+          <p className="text-sm text-abu">
+            Ubah kata kunci pencarian atau tambah produk baru dengan tombol Kunyit di atas.
+          </p>
+        </div>
+      ) : (
+        <div className="bg-kartu border border-kertas-border rounded-2xl divide-y divide-kertas-border shadow-xs overflow-hidden">
+          {filteredProducts.map((product) => {
+            const soldCount = soldQtyByProductId.get(product.id) ?? 0;
+            return (
+              <div
+                key={product.id}
+                className="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-kertas/45 transition-colors"
+              >
+                <div className="flex items-center gap-4 min-w-0 flex-1">
+                  <div className="w-16 h-16 rounded-xl bg-[#FAF6EE] border border-kertas-border flex items-center justify-center shrink-0 overflow-hidden">
                     <img
                       src={product.image}
-                      alt=""
-                      className={product.active ? '' : 'opacity-45 grayscale'}
-                    />
-                    <span
-                      className={`absolute left-2 top-2 border-l-2 pl-1.5 text-[11px] font-bold ${
-                        product.active ? 'status-ok' : 'text-abu'
+                      alt={product.name}
+                      className={`w-full h-full object-contain p-1.5 ${
+                        product.active ? '' : 'opacity-45 grayscale'
                       }`}
-                    >
-                      {product.active ? 'Aktif' : 'Nonaktif'}
-                    </span>
+                    />
                   </div>
 
-                  <div className="flex flex-1 flex-col gap-2 p-3 sm:p-3.5">
-                    <div className="min-w-0">
-                      <p
-                        className={`product-name line-clamp-2 ${
-                          product.active ? '' : 'text-abu line-through'
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-abu-halus">
+                        {product.code}
+                      </span>
+                      <span className="text-xs font-semibold text-abu">
+                        · {product.category} ({product.unit})
+                      </span>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                          product.active
+                            ? 'bg-daun-soft text-daun'
+                            : 'bg-kertas-hangat text-abu'
                         }`}
                       >
-                        {product.name}
-                      </p>
-                      <p className="meta meta-mono mt-1 truncate">
-                        {product.code} · {product.category} · {product.unit}
-                        {soldCount > 0 ? ` · Terjual ${soldCount}×` : ''}
-                      </p>
-                      <p
-                        className={`meta-mono mt-1 text-xs font-semibold ${
-                          (product.stock ?? 0) === 0 ? 'text-cabai' : 'text-abu'
-                        }`}
-                      >
-                        {(product.stock ?? 0) === 0
-                          ? 'Stok habis'
-                          : `Sisa stok ${product.stock}`}
-                      </p>
-                    </div>
-
-                    <p className="product-price">{formatRp(product.price)}</p>
-
-                    <div className="flex gap-2 mt-auto pt-1">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(product)}
-                        className="btn btn-outline press flex-1 min-h-[44px]"
-                      >
-                        Ubah
-                      </button>
-                      {product.active ? (
-                        <button
-                          type="button"
-                          onClick={() => setTargetDeleteProduct(product)}
-                          className="btn btn-quiet press flex-1 min-h-[44px]"
-                        >
-                          Hapus
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => onReactivateProduct(product.id)}
-                          className="btn btn-quiet press flex-1 min-h-[44px]"
-                        >
-                          Aktifkan lagi
-                        </button>
+                        {product.active ? 'Aktif' : 'Nonaktif'}
+                      </span>
+                      {soldCount > 0 && (
+                        <span className="text-xs font-medium text-abu tabular-nums">
+                          · Terjual {soldCount}×
+                        </span>
                       )}
                     </div>
+
+                    <h2
+                      className={`text-base sm:text-lg font-bold truncate ${
+                        product.active ? 'text-arang' : 'text-abu-halus line-through'
+                      }`}
+                    >
+                      {product.name}
+                    </h2>
+
+                    <p className="text-lg sm:text-xl font-extrabold text-cabai tabular-nums">
+                      {formatRp(product.price)}
+                    </p>
+                    <p className={`text-xs font-bold tabular-nums ${(product.stock ?? 0) === 0 ? 'text-cabai' : 'text-abu'}`}>
+                      {(product.stock ?? 0) === 0 ? 'Stok habis' : `Sisa stok ${product.stock}`}
+                    </p>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(product)}
+                    className="min-h-[42px] px-3.5 rounded-xl bg-kertas border border-kertas-border hover:border-arang/40 text-arang font-bold text-sm inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Pencil className="w-4 h-4" strokeWidth={2} />
+                    Ubah
+                  </button>
+
+                  {product.active ? (
+                    <button
+                      type="button"
+                      onClick={() => setTargetDeleteProduct(product)}
+                      className="min-h-[42px] px-3.5 rounded-xl bg-kartu border border-cabai text-cabai hover:bg-cabai-soft/40 font-bold text-sm inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" strokeWidth={2} />
+                      Hapus
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onReactivateProduct(product.id)}
+                      className="min-h-[42px] px-3.5 rounded-xl bg-daun-soft text-daun hover:brightness-95 font-bold text-sm inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                    >
+                      <RotateCcw className="w-4 h-4" strokeWidth={2} />
+                      Aktifkan Lagi
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* Modal Tambah / Ubah Produk (FR-01.2, FR-01.3, FR-01.5, FR-01.6, FR-01.7) */}
       {isFormModalOpen && (
         <div
-          className="sheet-backdrop"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-arang/50 backdrop-blur-[1px]"
           role="presentation"
           onClick={() => setIsFormModalOpen(false)}
         >
@@ -337,86 +378,97 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
             aria-modal="true"
             aria-labelledby="product-form-title"
             onClick={(e) => e.stopPropagation()}
-            className="sheet sheet-enter p-5 space-y-4"
+            className="w-full max-w-lg max-h-[90vh] overflow-y-auto bg-kartu border border-kertas-border rounded-2xl p-6 shadow-xl space-y-5"
           >
-            <div className="flex items-start justify-between gap-3 rule-b pb-3">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 id="product-form-title" className="text-lg font-semibold text-arang">
+                <h2 id="product-form-title" className="text-xl font-extrabold text-arang">
                   {pendingConfirmSave
-                    ? 'Konfirmasi simpan produk'
+                    ? 'Konfirmasi Simpan Produk'
                     : editingProduct
-                      ? 'Ubah data produk'
-                      : 'Tambah produk baru'}
+                      ? 'Ubah Data Produk'
+                      : 'Tambah Produk Baru'}
                 </h2>
-                <p className="text-xs text-abu mt-1">
+                <p className="text-xs text-abu mt-0.5">
                   {pendingConfirmSave
-                    ? 'Periksa kembali data sebelum disimpan.'
-                    : 'Nama, harga jual, kategori, kemasan, dan gambar tampilan.'}
+                    ? 'Periksa kembali data produk sebelum disimpan.'
+                    : 'Isi nama produk, harga jual, kategori, dan pilih gambar tampilan.'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsFormModalOpen(false)}
-                className="link-action shrink-0"
+                aria-label="Tutup"
+                className="p-1.5 rounded-lg text-abu hover:bg-kertas-hangat cursor-pointer"
               >
-                Tutup
+                <X className="w-5 h-5" />
               </button>
             </div>
 
             {pendingConfirmSave ? (
-              <div className="space-y-4">
-                <div className="flex items-center gap-3 rule-b pb-4">
-                  <div className="thumb">
-                    <img src={pendingConfirmSave.image} alt="" />
+              <div className="space-y-5">
+                <div className="rounded-xl bg-kertas border border-kertas-border p-4 flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-xl bg-[#FAF6EE] border border-kertas-border flex items-center justify-center shrink-0 overflow-hidden">
+                    <img
+                      src={pendingConfirmSave.image}
+                      alt={pendingConfirmSave.name}
+                      className="w-full h-full object-contain p-1.5"
+                    />
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs text-abu">
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <p className="text-xs font-bold text-abu">
                       {pendingConfirmSave.category} · {pendingConfirmSave.unit}
                     </p>
-                    <p className="font-semibold text-arang truncate">
+                    <p className="font-bold text-arang text-base truncate">
                       {pendingConfirmSave.name}
                     </p>
-                    <p className="figure-sm amount mt-1">{formatRp(pendingConfirmSave.price)}</p>
-                    <p className="meta mt-1">Stok tersedia {pendingConfirmSave.stock}</p>
+                    <p className="text-xl font-extrabold text-cabai tabular-nums">
+                      {formatRp(pendingConfirmSave.price)}
+                    </p>
+                    <p className="text-xs font-bold text-abu">Stok tersedia {pendingConfirmSave.stock}</p>
                   </div>
                 </div>
 
                 {editingProduct && editingProduct.price !== pendingConfirmSave.price && (
-                  <p className="draft-mark pl-3 text-sm text-kunyit-ink">
-                    Perubahan harga hanya berlaku untuk transaksi berikutnya. Transaksi lama yang
-                    sudah selesai tidak berubah.
+                  <p className="text-xs text-abu bg-kunyit-soft/70 text-kunyit-ink rounded-xl p-3 font-medium">
+                    Perubahan harga ini hanya berlaku untuk transaksi berikutnya. Transaksi lama
+                    yang sudah selesai tidak berubah.
                   </p>
                 )}
 
-                <div className="flex flex-wrap justify-end gap-2 pt-1">
+                <div className="flex items-center justify-end gap-3">
                   <button
                     type="button"
                     onClick={() => setPendingConfirmSave(null)}
-                    className="btn btn-quiet"
+                    className="min-h-[44px] px-4 rounded-xl bg-kertas-hangat text-arang font-bold text-sm cursor-pointer"
                   >
                     Perbaiki
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsFormModalOpen(false)}
-                    className="btn btn-quiet"
+                    className="min-h-[44px] px-4 rounded-xl bg-kartu border border-cabai text-cabai font-bold text-sm cursor-pointer"
                   >
                     Batal
                   </button>
                   <button
                     type="button"
                     onClick={handleConfirmSave}
-                    className="btn btn-solid press"
+                    className="min-h-[44px] px-5 rounded-xl bg-daun hover:bg-daun-dark text-white font-bold text-sm inline-flex items-center gap-1.5 cursor-pointer"
                   >
-                    Ya, simpan
+                    <Check className="w-4 h-4" strokeWidth={2.5} />
+                    Ya, Simpan
                   </button>
                 </div>
               </div>
             ) : (
               <form onSubmit={handleValidateForm} className="space-y-4">
                 <div>
-                  <label htmlFor="produk-nama" className="block text-sm font-semibold text-arang mb-1">
-                    Nama produk
+                  <label
+                    htmlFor="produk-nama"
+                    className="block text-sm font-bold text-arang mb-1.5"
+                  >
+                    Nama Produk
                   </label>
                   <input
                     id="produk-nama"
@@ -427,17 +479,27 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                       setFormErrors((prev) => ({ ...prev, name: undefined }));
                     }}
                     placeholder="Contoh: Minyak Goreng 1L"
-                    className="field min-h-[42px] px-3 text-sm"
+                    className={`w-full min-h-[48px] px-4 rounded-xl bg-kartu border-2 text-base text-arang focus:outline-none ${
+                      formErrors.name
+                        ? 'border-cabai'
+                        : 'border-kertas-border focus:border-cabai'
+                    }`}
                   />
                   {formErrors.name && (
-                    <p className="mt-1 text-xs text-cabai">{formErrors.name}</p>
+                    <p className="mt-1.5 text-xs font-semibold text-cabai flex items-center gap-1">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{formErrors.name}</span>
+                    </p>
                   )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="produk-harga" className="block text-sm font-semibold text-arang mb-1">
-                      Harga jual (Rp)
+                    <label
+                      htmlFor="produk-harga"
+                      className="block text-sm font-bold text-arang mb-1.5"
+                    >
+                      Harga Jual (Rp)
                     </label>
                     <input
                       id="produk-harga"
@@ -450,22 +512,32 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                         setFormErrors((prev) => ({ ...prev, price: undefined }));
                       }}
                       placeholder="Contoh: 18.500"
-                      className="field amount min-h-[42px] px-3 text-base"
+                      className={`w-full min-h-[48px] px-4 rounded-xl bg-kartu border-2 text-lg font-extrabold text-arang tabular-nums focus:outline-none ${
+                        formErrors.price
+                          ? 'border-cabai'
+                          : 'border-kertas-border focus:border-cabai'
+                      }`}
                     />
                     {formErrors.price && (
-                      <p className="mt-1 text-xs text-cabai">{formErrors.price}</p>
+                      <p className="mt-1.5 text-xs font-semibold text-cabai flex items-center gap-1">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>{formErrors.price}</span>
+                      </p>
                     )}
                   </div>
 
                   <div>
-                    <label htmlFor="produk-kategori" className="block text-sm font-semibold text-arang mb-1">
-                      Kategori
+                    <label
+                      htmlFor="produk-kategori"
+                      className="block text-sm font-bold text-arang mb-1.5"
+                    >
+                      Kategori Katalog
                     </label>
                     <select
                       id="produk-kategori"
                       value={formCategory}
                       onChange={(e) => setFormCategory(e.target.value as ProductCategory)}
-                      className="field min-h-[42px] px-3 text-sm"
+                      className="w-full min-h-[48px] px-3.5 rounded-xl bg-kartu border-2 border-kertas-border text-sm font-bold text-arang focus:outline-none focus:border-cabai"
                     >
                       {PRODUCT_CATEGORIES.map((cat) => (
                         <option key={cat} value={cat}>
@@ -477,7 +549,7 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="produk-stok" className="block text-sm font-semibold text-arang mb-1">
+                  <label htmlFor="produk-stok" className="block text-sm font-bold text-arang mb-1.5">
                     Stok tersedia
                   </label>
                   <input
@@ -490,20 +562,18 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                       setFormStock(e.target.value);
                       setFormErrors((prev) => ({ ...prev, stock: undefined }));
                     }}
-                    placeholder="Contoh: 24"
-                    className="field amount min-h-[42px] px-3 text-base"
+                    className="w-full min-h-[48px] px-4 rounded-xl bg-kartu border-2 border-kertas-border text-base font-bold text-arang focus:outline-none focus:border-cabai"
                   />
-                  {formErrors.stock && (
-                    <p className="mt-1 text-xs text-cabai">{formErrors.stock}</p>
-                  )}
-                  <p className="meta mt-1">
-                    Stok berkurang otomatis setelah pembayaran tunai selesai.
-                  </p>
+                  {formErrors.stock && <p className="mt-1.5 text-xs font-semibold text-cabai">{formErrors.stock}</p>}
+                  <p className="text-xs text-abu mt-1">Stok berkurang otomatis setelah pembayaran tunai selesai.</p>
                 </div>
 
                 <div>
-                  <label htmlFor="produk-satuan" className="block text-sm font-semibold text-arang mb-1">
-                    Kemasan / satuan
+                  <label
+                    htmlFor="produk-satuan"
+                    className="block text-sm font-bold text-arang mb-1.5"
+                  >
+                    Kemasan / Satuan
                   </label>
                   <input
                     id="produk-satuan"
@@ -511,44 +581,54 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                     value={formUnit}
                     onChange={(e) => setFormUnit(e.target.value)}
                     placeholder="Contoh: Bungkus 85g / Botol 600ml"
-                    className="field min-h-[42px] px-3 text-sm"
+                    className="w-full min-h-[44px] px-4 rounded-xl bg-kartu border-2 border-kertas-border text-sm text-arang focus:outline-none focus:border-cabai"
                   />
                 </div>
 
+                {/* Pilihan Gambar Produk */}
                 <div>
-                  <span className="block text-sm font-semibold text-arang mb-2">
-                    Gambar produk
+                  <span className="block text-sm font-bold text-arang mb-2">
+                    Pilih Gambar Produk
                   </span>
                   <div className="grid grid-cols-6 gap-2">
-                    {IMAGE_PRESETS.map((preset, idx) => {
+                    {IMAGE_PRESETS.map((preset) => {
                       const active = formImage === preset.src;
                       return (
                         <button
-                          key={`${preset.src}-${idx}`}
+                          key={preset.src}
                           type="button"
                           onClick={() => setFormImage(preset.src)}
                           title={preset.label}
-                          aria-label={`Gambar ${preset.label}`}
-                          aria-pressed={active}
-                          className={`thumb ${active ? 'border-cabai' : 'hover:border-abu'}`}
+                          className={`aspect-square rounded-xl bg-[#FAF6EE] border-2 p-1 overflow-hidden transition-all cursor-pointer ${
+                            active
+                              ? 'border-cabai ring-2 ring-cabai/20'
+                              : 'border-kertas-border hover:border-cabai/50'
+                          }`}
                         >
-                          <img src={preset.src} alt="" />
+                          <img
+                            src={preset.src}
+                            alt={preset.label}
+                            className="w-full h-full object-contain"
+                          />
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                <div className="flex flex-wrap justify-end gap-2 pt-1">
+                <div className="flex items-center justify-end gap-3 pt-2">
                   <button
                     type="button"
                     onClick={() => setIsFormModalOpen(false)}
-                    className="btn btn-quiet"
+                    className="min-h-[46px] px-4 rounded-xl bg-kartu border-2 border-cabai text-cabai font-bold text-sm hover:bg-cabai-soft/40 transition-colors cursor-pointer"
                   >
                     Batal
                   </button>
-                  <button type="submit" className="btn btn-solid press">
-                    Lanjut simpan
+                  <button
+                    type="submit"
+                    className="min-h-[46px] px-5 rounded-xl bg-kunyit hover:bg-kunyit-dark text-arang font-bold text-sm transition-colors cursor-pointer"
+                  >
+                    Lanjut Simpan
                   </button>
                 </div>
               </form>
@@ -560,7 +640,7 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
       {/* Modal Hapus / Nonaktifkan Produk (FR-01.4, AB-07, TC-04) */}
       {targetDeleteProduct && (
         <div
-          className="sheet-backdrop"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-arang/50 backdrop-blur-[1px]"
           role="presentation"
           onClick={() => setTargetDeleteProduct(null)}
         >
@@ -569,41 +649,34 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
             aria-modal="true"
             aria-labelledby="delete-product-title"
             onClick={(e) => e.stopPropagation()}
-            className="sheet sheet-enter p-5 space-y-4"
+            className="w-full max-w-md bg-kartu border border-kertas-border rounded-2xl p-6 shadow-xl space-y-4"
           >
-            <div className="flex items-start justify-between gap-3">
-              <h2 id="delete-product-title" className="text-lg font-semibold text-arang">
-                {targetSoldCount > 0 ? 'Nonaktifkan produk?' : 'Hapus produk?'}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setTargetDeleteProduct(null)}
-                className="link-action shrink-0"
-              >
-                Tutup
-              </button>
+            <div className="space-y-1.5">
+              <h3 id="delete-product-title" className="text-xl font-extrabold text-arang">
+                {targetSoldCount > 0 ? 'Nonaktifkan Produk?' : 'Hapus Produk?'}
+              </h3>
+              {targetSoldCount > 0 ? (
+                <p className="text-sm text-abu">
+                  Produk <span className="font-bold text-arang">{targetDeleteProduct.name}</span>{' '}
+                  pernah terjual sebanyak{' '}
+                  <span className="font-bold text-arang">{targetSoldCount} unit</span>. Sesuai
+                  aturan warung (AB-07), produk akan{' '}
+                  <span className="font-bold text-cabai">dinonaktifkan</span> agar tidak muncul di
+                  transaksi baru sementara riwayat transaksi lama tetap utuh.
+                </p>
+              ) : (
+                <p className="text-sm text-abu">
+                  Produk <span className="font-bold text-arang">{targetDeleteProduct.name}</span>{' '}
+                  belum pernah terjual dan akan dihapus permanen dari daftar produk.
+                </p>
+              )}
             </div>
 
-            <p className="text-sm text-abu">
-              {targetSoldCount > 0 ? (
-                <>
-                  <span className="font-semibold text-arang">{targetDeleteProduct.name}</span>{' '}
-                  terjual {targetSoldCount} unit. Sesuai aturan warung (AB-07), produk akan
-                  dinonaktifkan agar tidak muncul di transaksi baru; riwayat lama tetap utuh.
-                </>
-              ) : (
-                <>
-                  <span className="font-semibold text-arang">{targetDeleteProduct.name}</span>{' '}
-                  belum pernah terjual dan akan dihapus permanen dari daftar produk.
-                </>
-              )}
-            </p>
-
-            <div className="flex flex-wrap justify-end gap-2 pt-1">
+            <div className="flex items-center justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setTargetDeleteProduct(null)}
-                className="btn btn-quiet"
+                className="min-h-[44px] px-4 rounded-xl bg-kertas-hangat text-arang font-bold text-sm cursor-pointer"
               >
                 Batal
               </button>
@@ -613,9 +686,9 @@ export const ProdukPage: React.FC<ProdukPageProps> = ({
                   onDeleteOrDeactivateProduct(targetDeleteProduct.id, targetSoldCount > 0);
                   setTargetDeleteProduct(null);
                 }}
-                className="btn btn-solid press"
+                className="min-h-[44px] px-4 rounded-xl bg-cabai hover:bg-cabai-dark text-white font-bold text-sm cursor-pointer"
               >
-                {targetSoldCount > 0 ? 'Ya, nonaktifkan' : 'Ya, hapus permanen'}
+                {targetSoldCount > 0 ? 'Ya, Nonaktifkan' : 'Ya, Hapus Permanen'}
               </button>
             </div>
           </div>

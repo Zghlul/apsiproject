@@ -1,4 +1,5 @@
 import React from 'react';
+import { Check, Printer, ShoppingCart } from 'lucide-react';
 import { StatusBadge } from '../components/StatusBadge';
 import { WarungLogo } from '../components/WarungLogo';
 import { Transaction } from '../types';
@@ -16,92 +17,118 @@ export const StrukPage: React.FC<StrukPageProps> = ({
   onBackToHistory,
 }) => {
   return (
-    <div className="max-w-xl mx-auto space-y-5">
-      <header className="no-print flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 rule-b pb-4">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h1 className="text-xl font-semibold text-arang">Pembayaran berhasil</h1>
-          <StatusBadge status="berhasil" />
+    <div className="max-w-xl mx-auto space-y-6">
+      {/* Banner Pembayaran Berhasil (FR-03.8, IF-03) */}
+      <div className="no-print bg-daun-soft border border-daun/25 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-daun shadow-xs">
+        <div className="flex items-center gap-3.5">
+          <span className="w-12 h-12 rounded-2xl bg-daun text-white inline-flex items-center justify-center shrink-0">
+            <Check className="w-6 h-6" strokeWidth={2.5} />
+          </span>
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg font-extrabold text-daun">Pembayaran Berhasil</h1>
+              <StatusBadge status="berhasil" />
+            </div>
+            <p className="text-sm font-medium mt-0.5">
+              Nomor <span className="font-bold">{transaction.code}</span> tersimpan ke riwayat
+              &amp; rekap.
+            </p>
+          </div>
         </div>
-        <p className="meta meta-mono">Tersimpan ke riwayat &amp; rekap.</p>
-      </header>
+        <div className="sm:text-right shrink-0">
+          <span className="text-xs font-semibold uppercase tracking-wider block">
+            Kembalian
+          </span>
+          <span className="text-2xl font-extrabold tabular-nums">
+            {formatRp(transaction.change)}
+          </span>
+        </div>
+      </div>
 
-      <article className="panel print-sheet p-5 sm:p-7 space-y-5">
-        <div className="text-center pb-4 rule-dashed">
+      {/* Kartu Struk Resmi */}
+      <article className="print-only-card bg-kartu border border-kertas-border rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+        <div className="text-center space-y-2 pb-4 border-b border-dashed border-kertas-border">
           <div className="flex justify-center">
             <WarungLogo variant="cabai" size="sm" />
           </div>
-          <p className="meta mt-2">Bukti transaksi penjualan tunai</p>
-          <p className="meta meta-mono mt-1">
-            {transaction.code} · {formatDateTime(transaction.createdAt)}
+          <p className="text-xs font-semibold uppercase tracking-wider text-abu">
+            Bukti Transaksi Penjualan Tunai
           </p>
+          <div className="text-sm font-bold text-arang tabular-nums">
+            {transaction.code} <span className="text-abu-halus mx-1">·</span>{' '}
+            <span className="font-medium text-abu">{formatDateTime(transaction.createdAt)}</span>
+          </div>
         </div>
 
-        <div className="ledger">
+        <div className="space-y-3 pb-4 border-b border-dashed border-kertas-border">
           {transaction.items.map((item) => (
             <div
               key={`${item.productId}-${item.name}`}
-              className="ledger-row"
+              className="flex items-start justify-between gap-4 text-sm sm:text-base"
             >
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-arang truncate">
-                  {item.name}
-                </span>
-                <span className="meta meta-mono block">
+              <div className="min-w-0">
+                <p className="font-bold text-arang">{item.name}</p>
+                <p className="text-xs text-abu tabular-nums">
                   {item.qty} × {formatRp(item.unitPrice)}
-                </span>
-              </span>
-              <span className="amount font-semibold text-arang shrink-0">
+                </p>
+              </div>
+              <span className="font-bold text-arang tabular-nums shrink-0">
                 {formatRp(item.subtotal)}
               </span>
             </div>
           ))}
         </div>
 
-        <div className="rule-dashed pt-4 space-y-2">
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="section-title">Total belanja</span>
-            <span className="figure">{formatRp(transaction.total)}</span>
+        <div className="space-y-2">
+          <div className="flex items-baseline justify-between">
+            <span className="text-base font-bold text-arang">Total Belanja</span>
+            <span className="text-2xl sm:text-3xl font-extrabold text-arang tabular-nums">
+              {formatRp(transaction.total)}
+            </span>
           </div>
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="meta">Uang diterima · tunai</span>
-            <span className="amount font-semibold text-arang">
+          <div className="flex items-baseline justify-between text-sm text-abu">
+            <span>Uang diterima (Tunai)</span>
+            <span className="font-bold text-arang tabular-nums">
               {formatRp(transaction.amountPaid)}
             </span>
           </div>
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="meta font-semibold text-arang">Kembalian</span>
-            <span className="amount font-semibold text-arang">
+          <div className="mt-2 rounded-xl bg-daun-soft text-daun px-4 py-3 flex items-baseline justify-between">
+            <span className="text-sm font-bold">Kembalian</span>
+            <span className="text-xl font-extrabold tabular-nums">
               {formatRp(transaction.change)}
             </span>
           </div>
         </div>
 
-        <p className="meta text-center rule-dashed pt-4">
+        <p className="text-center text-xs text-abu pt-4 border-t border-dashed border-kertas-border">
           Terima kasih telah berbelanja di Warung Ucok Rambe.
         </p>
       </article>
 
-      <div className="no-print flex flex-col sm:flex-row gap-2">
+      {/* Actions */}
+      <div className="no-print grid grid-cols-1 sm:grid-cols-3 gap-3">
         <button
           type="button"
           onClick={onBackToHistory}
-          className="btn btn-quiet press flex-1"
+          className="min-h-[48px] px-4 rounded-xl bg-kartu border border-kertas-border text-arang font-bold text-sm hover:bg-kertas-hangat transition-colors cursor-pointer"
         >
-          Ke riwayat
+          Ke Riwayat
         </button>
         <button
           type="button"
           onClick={() => window.print()}
-          className="btn btn-quiet press flex-1"
+          className="min-h-[48px] px-4 rounded-xl bg-kartu border-2 border-cabai text-cabai font-bold text-sm inline-flex items-center justify-center gap-2 hover:bg-cabai-soft/40 transition-colors cursor-pointer"
         >
-          Cetak struk
+          <Printer className="w-4 h-4" strokeWidth={2} />
+          Cetak Struk
         </button>
         <button
           type="button"
           onClick={onNewTransaction}
-          className="btn btn-solid press flex-1"
+          className="min-h-[48px] px-4 rounded-xl bg-cabai hover:bg-cabai-dark text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
-          Transaksi baru
+          <ShoppingCart className="w-4 h-4" strokeWidth={2} />
+          Transaksi Baru
         </button>
       </div>
     </div>
